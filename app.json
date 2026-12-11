@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "TouristMannerApp",
+    "slug": "tourist-manner-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourname.touristmanner",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "観光エリアの案内とマナー通知のために位置情報を使用します。",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "観光エリアに入った瞬間にマナー通知を届けるため、バックグラウンドでも位置情報を使用します。",
+        "UIBackgroundModes": ["location"]
+      }
+    },
+    "android": {
+      "package": "com.yourname.touristmanner",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "観光エリアに入った瞬間にマナー通知を届けるため、バックグラウンドでも位置情報を使用します。",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ]
+    ]
+  }
+}
