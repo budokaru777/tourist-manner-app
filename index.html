@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tourist Manner Guide (Geofencing)</title>
+  <!-- 無料地図ライブラリ Leaflet の読み込み（APIキー不要） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: #f5f5f7; }
+    #header {
+      background: #1d1d1f; color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+    }
+    #header h1 { font-size: 16px; font-weight: 700; }
+    #lang-select {
+      padding: 6px 10px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600;
+    }
+    #map { flex: 1; width: 100%; z-index: 1; }
+    #panel {
+      background: #fff; padding: 16px; border-top: 1px solid #ddd;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 1000;
+    }
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-start { background: #007AFF; }
+    .btn-stop { background: #FF3B30; }
+    .btn-test { background: #E5E5EA; color: #1d1d1f; font-size: 13px; padding: 10px; margin-bottom: 0; }
+
+    /* マナー警告モーダル（ポップアップ） */
+    #modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; padding: 20px;
+    }
+    #modal-box {
+      background: #fff; border-radius: 16px; padding: 24px; max-width: 400px; width: 100%;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: pop 0.25s ease-out;
+    }
+    @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #modal-title { font-size: 20px; font-weight: 800; color: #D70015; margin-bottom: 12px; }
+    #modal-body { font-size: 16px; line-height: 1.5; color: #333; margin-bottom: 20px; }
+    #modal-close {
+      background: #1d1d1f; color: #fff; border: none; padding: 12px 24px;
+      border-radius: 10px; font-size: 16px; font-weight: bold; width: 100%; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <h1>🇯🇵 Tourist Manner Map</h1>
+    <select id="lang-select" onchange="changeLanguage()">
+      <option value="en">🇺🇸 English</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ja">🇯🇵 日本語</option>
+    </select>
+  </div>
+
+  <div id="map"></div>
+
+  <div id="panel">
+    <div class="status-row">
+      <span id="status-text">⚪ GPS監視: 停止中</span>
+      <span id="dist-text" style="color:#666; font-size:12px;">-</span>
+    </div>
+    <button id="toggle-btn" class="btn btn-start" onclick="toggleWatch()">GPSマナー通知を開始する</button>
+    <button class="btn btn-test" onclick="triggerTestAlert()">🔔 通知ポップアップをテスト表示</button>
+  </div>
+
+  <!-- エリア進入時の自動ポップアップ -->
+  <div id="modal-overlay">
+    <div id="modal-box">
+      <div id="modal-title">⚠️ Manner Notice</div>
+      <div id="modal-body">Message here</div>
+      <button id="modal-close" onclick="closeModal()">OK / I Understand</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 観光エリア＆多言語マナーデータ（自由に座標を追加できます）
+    // =========================================================
+    const MANNER_SPOTS = [
+      {
+        id: 'dotonbori',
+        lat: 34.6687,
+        lng: 135.5013,
+        radius: 150, // 半径150m以内に入ると自動通知
+        messages: {
+          en: {
+            title: '🚭 Dotonbori Street Smoking Ban',
+            body: 'Street smoking is strictly prohibited in this area. Please use designated smoking areas and take your trash home!'
+          },
+          zh: {
+            title: '🚭 道顿堀禁止边走边吸烟',
+            body: '此区域严禁街头吸烟。请前往指定吸烟区，并请随身带走垃圾！'
+          },
+          ko: {
+            title: '🚭 도톤보리 길거리 흡연 금지',
+            body: '이 구역에서는 길거리 흡연이 엄격히 금지되어 있습니다. 지정된 흡연구역을 이용해 주세요!'
+          },
+          ja: {
+            title: '🚭 道頓堀エリア：路上喫煙禁止',
+            body: 'ここは路上喫煙禁止エリアです。指定の喫煙所をご利用いただき、ゴミのポイ捨てはお控えください。'
+          }
+        }
+      },
+      {
+        id: 'gion',
+        lat: 35.0037,
+        lng: 135.7788,
+        radius: 150,
+        messages: {
+          en: {
+            title: '👘 Gion Private Alley Notice',
+            body: 'Photography is prohibited in private alleys. Please do not touch or block Maiko and Geiko.'
+          },
+          zh: {
+            title: '👘 祇园私人小巷禁止拍照',
+            body: '私人小巷内禁止拍照。请勿触碰或拦住舞伎与艺伎。'
+          },
+          ko: {
+            title: '👘 기온 사유지 골목 촬영 금지',
+            body: '사유지 골목 내에서는 사진 촬영이 금지되어 있습니다. 마이코를 만지거나 길을 막지 마세요.'
+          },
+          ja: {
+            title: '👘 祇園エリア：私道での撮影禁止',
+            body: '私道での無断撮影は禁止されています。舞妓さんへの接触や進路妨害はお控えください。'
+          }
+        }
+      }
+    ];
+
+    // 端末の言語を自動判定（初回アクセス時）
+    const browserLang = navigator.language.slice(0, 2);
+    let currentLang = ['en', 'zh', 'ko', 'ja'].includes(browserLang) ? browserLang : 'en';
+    document.getElementById('lang-select').value = currentLang;
+
+    // 地図の初期化（初期表示：大阪・道頓堀）
+    const map = L.map('map').setView([34.6687, 135.5013], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 観光スポットの円とピンを地図に描画
+    const spotLayers = [];
+    MANNER_SPOTS.forEach(spot => {
+      const circle = L.circle([spot.lat, spot.lng], {
+        color: '#FF3B30',
+        fillColor: '#FF3B30',
+        fillOpacity: 0.25,
+        radius: spot.radius
+      }).addTo(map);
+
+      const marker = L.marker([spot.lat, spot.lng]).addTo(map);
+      spotLayers.push({ spot, marker });
+    });
+
+    function updateMapPopups() {
+      spotLayers.forEach(({ spot, marker }) => {
+        const msg = spot.messages[currentLang];
+        marker.bindPopup(`<b>${msg.title}</b><br>${msg.body}`);
+      });
+    }
+    updateMapPopups();
+
+    function changeLanguage() {
+      currentLang = document.getElementById('lang-select').value;
+      updateMapPopups();
+    }
+
+    // 2点間の距離（メートル）を計算する関数（ハバーサイン公式）
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    // GPSリアルタイム監視ロジック
+    let watchId = null;
+    let userMarker = null;
+    const notifiedSpots = new Set(); // 同じ場所で何度も鳴らないように記録
+
+    function toggleWatch() {
+      const btn = document.getElementById('toggle-btn');
+      const statusText = document.getElementById('status-text');
+
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        btn.textContent = 'GPSマナー通知を開始する';
+        btn.className = 'btn btn-start';
+        statusText.textContent = '⚪ GPS監視: 停止中';
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        alert('お使いのブラウザはGPSに対応していません。');
+        return;
+      }
+
+      btn.textContent = 'GPSマナー通知を停止する';
+      btn.className = 'btn btn-stop';
+      statusText.textContent = '🟢 GPS監視中（エリア進入で自動通知）';
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+
+          // 現在地ピンを更新
+          if (!userMarker) {
+            userMarker = L.marker([latitude, longitude]).addTo(map).bindPopup('📍 You are here');
+            map.setView([latitude, longitude], 16);
+          } else {
+            userMarker.setLatLng([latitude, longitude]);
+          }
+
+          // 全スポットとの距離をチェック
+          let minDistance = Infinity;
+          MANNER_SPOTS.forEach(spot => {
+            const dist = getDistanceMeters(latitude, longitude, spot.lat, spot.lng);
+            if (dist < minDistance) minDistance = Math.round(dist);
+
+            // 設定半径以内に入ったら通知を発火！
+            if (dist <= spot.radius && !notifiedSpots.has(spot.id)) {
+              notifiedSpots.add(spot.id);
+              showModal(spot.messages[currentLang]);
+            }
+          });
+
+          document.getElementById('dist-text').textContent = `最寄りエリアまで: ${minDistance}m`;
+        },
+        (err) => {
+          alert('位置情報の取得に失敗しました。スマホの設定で位置情報を許可してください。');
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    }
+
+    function showModal(msg) {
+      document.getElementById('modal-title').textContent = msg.title;
+      document.getElementById('modal-body').textContent = msg.body;
+      document.getElementById('modal-overlay').style.display = 'flex';
+      // スマホならバイブレーションを鳴らす
+      if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function triggerTestAlert() {
+      showModal(MANNER_SPOTS[0].messages[currentLang]);
+    }
+  </script>
+</body>
+</html>
