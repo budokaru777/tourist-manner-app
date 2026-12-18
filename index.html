@@ -166,21 +166,6 @@
     }
     .go-btn:active { transform: scale(0.98); opacity: 0.9; }
 
-    /* カスタムマップピン */
-    .custom-pin {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 34px;
-      height: 34px;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-      font-size: 18px;
-      border: 2px solid #007AFF;
-    }
-    .custom-pin.shrine { border-color: #FF3B30; }
-
     /* 道中マナーポップアップ */
     #modal-overlay {
       display: none;
@@ -228,9 +213,6 @@
       width: 100%;
       cursor: pointer;
     }
-
-    /* ズームボタンの位置を邪魔にならない場所へ */
-    .leaflet-top.leaflet-left { top: 76px; }
   </style>
 </head>
 <body>
@@ -310,17 +292,13 @@
     let currentLang = ['en', 'zh', 'ko', 'ja'].includes(browserLang) ? browserLang : 'en';
     document.getElementById('lang-select').value = currentLang;
 
-    // 地図初期化（初期値：大阪・道頓堀周辺）
+    // 地図初期化（元のOpenStreetMapに戻しました）
     let userLat = 34.6687;
     let userLng = 135.5013;
     const map = L.map('map', { zoomControl: false }).setView([userLat, userLng], 15);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    // 見た目をスッキリさせたモダンな地図（CartoDB Voyager）
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
     }).addTo(map);
 
     let userMarker = null;
@@ -425,20 +403,8 @@
 
         listEl.innerHTML = '';
         spots.forEach(spot => {
-          // おしゃれな丸型絵文字ピンに変更
-          const iconHtml = spot.type === 'shrine_temple'
-            ? '<div class="custom-pin shrine">⛩️</div>'
-            : '<div class="custom-pin">📸</div>';
-          const customIcon = L.divIcon({
-            html: iconHtml,
-            className: '',
-            iconSize: [34, 34],
-            iconAnchor: [17, 17]
-          });
-
-          const marker = L.marker([spot.lat, spot.lng], { icon: customIcon })
-            .addTo(map)
-            .bindPopup(`<b>${spot.name}</b>`);
+          // 元の標準ピンに戻しました
+          const marker = L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(`<b>${spot.name}</b>`);
           spotMarkers.push(marker);
 
           const card = document.createElement('div');
@@ -482,7 +448,7 @@
           const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
 
           if (routeLine) map.removeLayer(routeLine);
-          routeLine = L.polyline(coords, { color: '#007AFF', weight: 6, opacity: 0.9, lineCap: 'round' }).addTo(map);
+          routeLine = L.polyline(coords, { color: '#007AFF', weight: 6, opacity: 0.85 }).addTo(map);
           map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 140], paddingBottomRight: [40, 220] });
 
           const distM = Math.round(route.distance);
