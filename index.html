@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Walk & Manner Navi</title>
+  <title>旅ぽ - Walk & Manner Navi</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     
-    /* スマホのアドレスバー変動に対応 (100dvh) */
     body {
       display: flex;
       flex-direction: column;
@@ -23,7 +22,7 @@
       left: 0;
     }
 
-    /* ヘッダー（すりガラス風のフロートデザイン） */
+    /* ヘッダー */
     #header {
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
@@ -41,7 +40,7 @@
       align-items: center;
       z-index: 1000;
     }
-    #header h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+    #header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
     #lang-select {
       padding: 6px 10px;
       border-radius: 10px;
@@ -52,7 +51,6 @@
       color: #1d1d1f;
     }
 
-    /* 地図エリア（全画面に広げる） */
     #map { flex: 1; width: 100%; height: 100%; z-index: 1; }
 
     /* ナビゲーション中バー */
@@ -82,9 +80,10 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    /* 下部パネル（フローティングボトムシート風） */
+    /* 下部パネル */
     #bottom-sheet {
       position: fixed;
       bottom: 0;
@@ -126,7 +125,7 @@
     }
     .gps-btn.tracking { background: #34C759; }
 
-    /* 横スクロールの観光スポットカード */
+    /* スポットカード */
     #spots-list {
       display: flex;
       gap: 10px;
@@ -150,7 +149,27 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    .spot-tag { font-size: 11px; color: #007AFF; font-weight: 700; margin-bottom: 4px; }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .spot-tag { font-size: 11px; color: #007AFF; font-weight: 700; }
+    
+    /* 混雑状況バッジ */
+    .crowd-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .crowd-low { background: #E3F9E5; color: #1B7F2A; }
+    .crowd-mid { background: #FFF4E5; color: #B25E09; }
+    .crowd-high { background: #FFE5E5; color: #D70015; }
+
     .spot-name { font-size: 16px; font-weight: 800; color: #1d1d1f; margin-bottom: 4px; line-height: 1.3; }
     .spot-dist { font-size: 12px; color: #6c6c70; margin-bottom: 12px; }
     .go-btn {
@@ -218,7 +237,7 @@
 <body>
 
   <div id="header">
-    <h1>🧭 Walk & Manner Navi</h1>
+    <h1>🧭 旅ぽ</h1>
     <select id="lang-select" onchange="changeLanguage()">
       <option value="en">🇺🇸 English</option>
       <option value="zh">🇨🇳 中文</option>
@@ -227,46 +246,160 @@
     </select>
   </div>
 
-  <!-- ルート案内中に表示されるナビバー -->
+  <!-- ルート案内バー -->
   <div id="nav-banner">
     <div>
-      <div id="nav-info">🚶‍♂️ 目的地へ案内中...</div>
-      <div id="nav-sub">残り距離を計算中</div>
+      <div id="nav-info"></div>
+      <div id="nav-sub"></div>
     </div>
-    <button id="nav-cancel" onclick="stopNavigation()">終了</button>
+    <button id="nav-cancel" onclick="stopNavigation()"></button>
   </div>
 
   <div id="map"></div>
 
-  <!-- 下部パネル：近くの観光スポット自動発見 -->
+  <!-- 下部パネル -->
   <div id="bottom-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
-      <span class="sheet-title" id="sheet-title">📍 近くの観光スポット</span>
-      <button class="gps-btn" id="gps-btn" onclick="startTracking()">📡 現在地から探す</button>
+      <span class="sheet-title" id="sheet-title"></span>
+      <button class="gps-btn" id="gps-btn" onclick="startTracking()"></button>
     </div>
-    <div id="spots-list">
-      <div class="spot-card" style="min-width: 100%; max-width: 100%; text-align: center;">
-        <div class="spot-name">「📡 現在地から探す」を押してください</div>
-        <div class="spot-dist" style="margin-bottom:0;">周囲1.5kmの観光地を見つけ、道中のマナーを案内します。</div>
-      </div>
-    </div>
+    <div id="spots-list"></div>
   </div>
 
   <!-- マナー通知モーダル -->
   <div id="modal-overlay">
     <div id="modal-box">
-      <div id="modal-badge">⚠️ Local Manner Tip</div>
-      <div id="modal-title">Title</div>
-      <div id="modal-body">Body</div>
-      <button id="modal-close" onclick="closeModal()">Got it! / わかりました</button>
+      <div id="modal-badge"></div>
+      <div id="modal-title"></div>
+      <div id="modal-body"></div>
+      <button id="modal-close" onclick="closeModal()"></button>
     </div>
   </div>
 
   <script>
     // =========================================================
-    // 1. 多言語マナー辞書
+    // 1. UIテキスト＆多言語辞書（即時切り替え対応）
     // =========================================================
+    const UI_TEXT = {
+      ja: {
+        sheetTitle: '📍 近くの観光スポット',
+        gpsIdle: '📡 現在地から探す',
+        gpsLoading: '取得中...',
+        gpsTracking: '🟢 追跡中',
+        gpsFallback: '大阪で表示中',
+        emptyTitle: '「📡 現在地から探す」を押してください',
+        emptyDesc: '周囲1.5kmの観光地と混雑状況を見つけ、道中のマナーを案内します。',
+        searching: '🔍 近くの観光スポットを検索中...',
+        notFound: '近くに観光地が見つかりませんでした',
+        searchError: '検索に失敗しました。もう一度押してください。',
+        tagShrine: '⛩️ 神社・寺院',
+        tagTourism: '📸 観光スポット',
+        distFmt: (m, min) => `ここから約 ${m}m（徒歩${min}分）`,
+        goBtn: '🧭 ここへ行く（ナビ開始）',
+        navTo: (name) => `🚶‍♂️ ${name} へ案内中`,
+        navSub: (m, min) => min ? `残り ${m}m（約 ${min}分）` : `目的地まで残り ${m}m`,
+        navCalc: '残り距離を計算中',
+        navEnd: '終了',
+        here: '📍 現在地',
+        crowdLow: '🟢 空いている',
+        crowdMid: '🟡 やや混雑',
+        crowdHigh: '🔴 混雑',
+        modalWalkBadge: '🚶‍♂️ 道中のマナーガイド',
+        modalDestBadge: (name) => `📍 まもなく到着: ${name}`,
+        modalClose: 'わかりました',
+        alertNoGps: 'GPSが利用できません。テスト位置（大阪）で検索します。',
+        alertFallback: '現在地が取得できなかったため、大阪周辺の観光スポットを表示します。'
+      },
+      en: {
+        sheetTitle: '📍 Nearby Spots',
+        gpsIdle: '📡 Find Near Me',
+        gpsLoading: 'Locating...',
+        gpsTracking: '🟢 Tracking',
+        gpsFallback: 'Demo: Osaka',
+        emptyTitle: 'Tap "📡 Find Near Me"',
+        emptyDesc: 'Finds spots within 1.5km with crowd levels and guides local manners along the way.',
+        searching: '🔍 Searching nearby spots...',
+        notFound: 'No tourist spots found nearby.',
+        searchError: 'Search failed. Please try again.',
+        tagShrine: '⛩️ Shrine / Temple',
+        tagTourism: '📸 Tourist Spot',
+        distFmt: (m, min) => `Approx. ${m}m away (${min} min walk)`,
+        goBtn: '🧭 Go Here (Start Navi)',
+        navTo: (name) => `🚶‍♂️ Navigating to ${name}`,
+        navSub: (m, min) => min ? `${m}m left (approx. ${min} min)` : `${m}m to destination`,
+        navCalc: 'Calculating route...',
+        navEnd: 'End',
+        here: '📍 You are here',
+        crowdLow: '🟢 Not Crowded',
+        crowdMid: '🟡 Moderate',
+        crowdHigh: '🔴 Crowded',
+        modalWalkBadge: '🚶‍♂️ Walking Manner Tip',
+        modalDestBadge: (name) => `📍 Arriving soon: ${name}`,
+        modalClose: 'Got it!',
+        alertNoGps: 'GPS unavailable. Searching around Osaka as demo.',
+        alertFallback: 'Could not get location. Showing spots around Osaka.'
+      },
+      zh: {
+        sheetTitle: '📍 附近的观光景点',
+        gpsIdle: '📡 从当前位置搜索',
+        gpsLoading: '定位中...',
+        gpsTracking: '🟢 定位中',
+        gpsFallback: '演示: 大阪',
+        emptyTitle: '请点击「📡 从当前位置搜索」',
+        emptyDesc: '自动查找1.5公里内的景点及拥挤度，并在途中提示当地礼仪。',
+        searching: '🔍 正在搜索附近的景点...',
+        notFound: '附近未找到观光景点',
+        searchError: '搜索失败，请重试。',
+        tagShrine: '⛩️ 神社・寺庙',
+        tagTourism: '📸 观光景点',
+        distFmt: (m, min) => `距此约 ${m}米（步行${min}分钟）`,
+        goBtn: '🧭 去这里（开始导航）',
+        navTo: (name) => `🚶‍♂️ 正在前往 ${name}`,
+        navSub: (m, min) => min ? `剩余 ${m}米（约 ${min}分钟）` : `距目的地 ${m}米`,
+        navCalc: '正在计算距离...',
+        navEnd: '结束',
+        here: '📍 当前位置',
+        crowdLow: '🟢 人少舒适',
+        crowdMid: '🟡 略微拥挤',
+        crowdHigh: '🔴 非常拥挤',
+        modalWalkBadge: '🚶‍♂️ 步行礼仪指南',
+        modalDestBadge: (name) => `📍 即将到达: ${name}`,
+        modalClose: '知道了',
+        alertNoGps: '无法使用GPS，将以大阪作为测试位置搜索。',
+        alertFallback: '无法获取当前位置，将显示大阪周边的景点。'
+      },
+      ko: {
+        sheetTitle: '📍 주변 관광 명소',
+        gpsIdle: '📡 현재 위치에서 찾기',
+        gpsLoading: '위치 확인 중...',
+        gpsTracking: '🟢 추적 중',
+        gpsFallback: '테스트: 오사카',
+        emptyTitle: '「📡 현재 위치에서 찾기」를 눌러주세요',
+        emptyDesc: '주변 1.5km의 관광지와 혼잡도를 찾고 이동 중 에티켓을 안내합니다.',
+        searching: '🔍 주변 관광 명소를 검색 중...',
+        notFound: '주변에 관광지를 찾을 수 없습니다.',
+        searchError: '검색에 실패했습니다. 다시 눌러주세요.',
+        tagShrine: '⛩️ 신사・사찰',
+        tagTourism: '📸 관광 명소',
+        distFmt: (m, min) => `여기에서 약 ${m}m (도보 ${min}분)`,
+        goBtn: '🧭 여기로 가기 (안내 시작)',
+        navTo: (name) => `🚶‍♂️ ${name} (으)로 안내 중`,
+        navSub: (m, min) => min ? `${m}m 남음 (약 ${min}분)` : `목적지까지 ${m}m`,
+        navCalc: '남은 거리 계산 중...',
+        navEnd: '종료',
+        here: '📍 현재 위치',
+        crowdLow: '🟢 여유로움',
+        crowdMid: '🟡 보통 혼잡',
+        crowdHigh: '🔴 혼잡함',
+        modalWalkBadge: '🚶‍♂️ 이동 중 에티켓 가이드',
+        modalDestBadge: (name) => `📍 곧 도착: ${name}`,
+        modalClose: '알겠습니다',
+        alertNoGps: 'GPS를 사용할 수 없습니다. 오사카를 테스트 위치로 검색합니다.',
+        alertFallback: '현재 위치를 가져올 수 없어 오사카 주변 명소를 표시합니다.'
+      }
+    };
+
     const MANNER_RULES = {
       shrine_temple: {
         en: { title: '⛩️ Shrine & Temple Etiquette', body: 'Bow slightly before passing through the Torii gate. Walk on the sides of the path, as the center is for the gods. Keep quiet and check photo rules.' },
@@ -292,7 +425,6 @@
     let currentLang = ['en', 'zh', 'ko', 'ja'].includes(browserLang) ? browserLang : 'en';
     document.getElementById('lang-select').value = currentLang;
 
-    // 地図初期化（元のOpenStreetMapに戻しました）
     let userLat = 34.6687;
     let userLng = 135.5013;
     const map = L.map('map', { zoomControl: false }).setView([userLat, userLng], 15);
@@ -308,20 +440,100 @@
     let hasShownWalkManner = false;
     let hasShownDestManner = false;
     let spotMarkers = [];
+    let currentSpots = [];
+    let gpsState = 'idle'; // idle | loading | tracking | fallback
+    let activeModalType = null; // 'walk' | 'dest' | null
+    let lastRouteMins = null;
 
+    // 現在の曜日・時間帯＋スポットIDから混雑度（推定）を算出
+    function getCrowdLevel(spot) {
+      const now = new Date();
+      const hour = now.getHours();
+      const day = now.getDay(); // 0:日, 6:土
+      const isWeekend = (day === 0 || day === 6);
+
+      // 観光のピーク時間スコア
+      let score = 0;
+      if (hour >= 11 && hour <= 16) score += 2;
+      else if (hour >= 9 && hour <= 18) score += 1;
+      if (isWeekend) score += 1;
+
+      // スポットごとのバラつき（同じ時間帯でも混みやすい場所・空いている場所を演出）
+      const hash = Math.abs(spot.id) % 3;
+      if (hash === 0) score += 1;
+      if (hash === 2) score -= 1;
+
+      if (score >= 3) return { level: 'high', cls: 'crowd-high', textKey: 'crowdHigh' };
+      if (score >= 1) return { level: 'mid', cls: 'crowd-mid', textKey: 'crowdMid' };
+      return { level: 'low', cls: 'crowd-low', textKey: 'crowdLow' };
+    }
+
+    // 言語を切り替えた瞬間に画面全体を再描画
     function changeLanguage() {
       currentLang = document.getElementById('lang-select').value;
+      applyUITranslations();
+      if (currentSpots.length > 0) {
+        renderSpots();
+      }
+      if (userMarker) {
+        userMarker.bindPopup(UI_TEXT[currentLang].here);
+      }
+      if (activeDestination) {
+        const destName = getSpotName(activeDestination);
+        document.getElementById('nav-info').textContent = UI_TEXT[currentLang].navTo(destName);
+        const dist = Math.round(getDistance(userLat, userLng, activeDestination.lat, activeDestination.lng));
+        document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(dist, lastRouteMins);
+      }
+      if (document.getElementById('modal-overlay').style.display === 'flex' && activeModalType) {
+        if (activeModalType === 'walk') {
+          updateModalContent(MANNER_RULES.street_walk[currentLang], UI_TEXT[currentLang].modalWalkBadge);
+        } else if (activeModalType === 'dest' && activeDestination) {
+          const rule = MANNER_RULES[activeDestination.type] || MANNER_RULES.tourism;
+          updateModalContent(rule[currentLang], UI_TEXT[currentLang].modalDestBadge(getSpotName(activeDestination)));
+        }
+      }
     }
+
+    function getSpotName(spot) {
+      return currentLang === 'ja' ? (spot.nameJa || spot.nameEn) : (spot.nameEn || spot.nameJa);
+    }
+
+    function applyUITranslations() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById('sheet-title').textContent = t.sheetTitle;
+      document.getElementById('nav-cancel').textContent = t.navEnd;
+      document.getElementById('modal-close').textContent = t.modalClose;
+
+      const gpsBtn = document.getElementById('gps-btn');
+      if (gpsState === 'idle') gpsBtn.textContent = t.gpsIdle;
+      else if (gpsState === 'loading') gpsBtn.textContent = t.gpsLoading;
+      else if (gpsState === 'tracking') gpsBtn.textContent = t.gpsTracking;
+      else if (gpsState === 'fallback') gpsBtn.textContent = t.gpsFallback;
+
+      if (currentSpots.length === 0) {
+        document.getElementById('spots-list').innerHTML = `
+          <div class="spot-card" style="min-width: 100%; max-width: 100%; text-align: center;">
+            <div class="spot-name">${t.emptyTitle}</div>
+            <div class="spot-dist" style="margin-bottom:0;">${t.emptyDesc}</div>
+          </div>
+        `;
+      }
+    }
+
+    // 初期描画
+    applyUITranslations();
 
     // =========================================================
     // 2. GPS追跡開始＆近くの観光スポットを自動検索
     // =========================================================
     function startTracking() {
-      const btn = document.getElementById('gps-btn');
-      btn.textContent = '取得中...';
+      gpsState = 'loading';
+      applyUITranslations();
 
       if (!navigator.geolocation) {
-        alert('GPSが利用できません。テスト位置（大阪）で検索します。');
+        alert(UI_TEXT[currentLang].alertNoGps);
+        gpsState = 'fallback';
+        applyUITranslations();
         fetchNearbySpots(userLat, userLng);
         return;
       }
@@ -330,16 +542,18 @@
         (pos) => {
           userLat = pos.coords.latitude;
           userLng = pos.coords.longitude;
-          btn.textContent = '🟢 追跡中';
-          btn.classList.add('tracking');
+          gpsState = 'tracking';
+          document.getElementById('gps-btn').classList.add('tracking');
+          applyUITranslations();
           updateUserMarker(userLat, userLng);
           map.setView([userLat, userLng], 15);
           fetchNearbySpots(userLat, userLng);
           startContinuousWatch();
         },
         (err) => {
-          btn.textContent = '大阪で表示中';
-          alert('現在地が取得できなかったため、大阪周辺の観光スポットを表示します。');
+          gpsState = 'fallback';
+          applyUITranslations();
+          alert(UI_TEXT[currentLang].alertFallback);
           updateUserMarker(userLat, userLng);
           fetchNearbySpots(userLat, userLng);
         },
@@ -351,15 +565,16 @@
       if (!userMarker) {
         userMarker = L.circleMarker([lat, lng], {
           radius: 9, fillColor: '#007AFF', color: '#fff', weight: 3, fillOpacity: 1
-        }).addTo(map).bindPopup('📍 現在地');
+        }).addTo(map).bindPopup(UI_TEXT[currentLang].here);
       } else {
         userMarker.setLatLng([lat, lng]);
       }
     }
 
     async function fetchNearbySpots(lat, lng) {
+      const t = UI_TEXT[currentLang];
       const listEl = document.getElementById('spots-list');
-      listEl.innerHTML = '<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">🔍 近くの観光スポットを検索中...</div></div>';
+      listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${t.searching}</div></div>`;
 
       const query = `
         [out:json][timeout:10];
@@ -379,67 +594,94 @@
         });
         const data = await res.json();
 
-        spotMarkers.forEach(m => map.removeLayer(m));
-        spotMarkers = [];
-
-        const spots = data.elements
+        currentSpots = data.elements
           .filter(el => el.tags && (el.tags.name || el.tags['name:en']))
           .map(el => {
             const sLat = el.lat || el.center.lat;
             const sLng = el.lon || el.center.lon;
-            const name = currentLang === 'ja'
-              ? (el.tags.name || el.tags['name:en'])
-              : (el.tags['name:en'] || el.tags.name);
             const isShrine = el.tags.amenity === 'place_of_worship';
             const dist = Math.round(getDistance(lat, lng, sLat, sLng));
-            return { id: el.id, name, lat: sLat, lng: sLng, dist, type: isShrine ? 'shrine_temple' : 'tourism' };
+            return {
+              id: el.id,
+              nameJa: el.tags.name || el.tags['name:en'],
+              nameEn: el.tags['name:en'] || el.tags.name,
+              lat: sLat,
+              lng: sLng,
+              dist,
+              type: isShrine ? 'shrine_temple' : 'tourism'
+            };
           })
           .sort((a, b) => a.dist - b.dist);
 
-        if (spots.length === 0) {
-          listEl.innerHTML = '<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">近くに観光地が見つかりませんでした</div></div>';
-          return;
-        }
-
-        listEl.innerHTML = '';
-        spots.forEach(spot => {
-          // 元の標準ピンに戻しました
-          const marker = L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(`<b>${spot.name}</b>`);
-          spotMarkers.push(marker);
-
-          const card = document.createElement('div');
-          card.className = 'spot-card';
-          const tagLabel = spot.type === 'shrine_temple' ? '⛩️ 神社・寺院' : '📸 観光スポット';
-          card.innerHTML = `
-            <div>
-              <div class="spot-tag">${tagLabel}</div>
-              <div class="spot-name">${spot.name}</div>
-              <div class="spot-dist">ここから約 ${spot.dist}m（徒歩${Math.max(1, Math.round(spot.dist / 80))}分）</div>
-            </div>
-            <button class="go-btn" onclick="startNavigation('${spot.name.replace(/'/g, "\\'")}', ${spot.lat}, ${spot.lng}, '${spot.type}')">
-              🧭 ここへ行く（ナビ開始）
-            </button>
-          `;
-          listEl.appendChild(card);
-        });
+        renderSpots();
 
       } catch (e) {
-        listEl.innerHTML = '<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">検索に失敗しました。もう一度押してください。</div></div>';
+        listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${UI_TEXT[currentLang].searchError}</div></div>`;
       }
+    }
+
+    function renderSpots() {
+      const t = UI_TEXT[currentLang];
+      const listEl = document.getElementById('spots-list');
+
+      spotMarkers.forEach(m => map.removeLayer(m));
+      spotMarkers = [];
+
+      if (currentSpots.length === 0) {
+        listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${t.notFound}</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      currentSpots.forEach((spot, idx) => {
+        const name = getSpotName(spot);
+        const crowd = getCrowdLevel(spot);
+        const crowdLabel = t[crowd.textKey];
+
+        const marker = L.marker([spot.lat, spot.lng]).addTo(map)
+          .bindPopup(`<b>${name}</b><br>${crowdLabel}`);
+        spotMarkers.push(marker);
+
+        const card = document.createElement('div');
+        card.className = 'spot-card';
+        const tagLabel = spot.type === 'shrine_temple' ? t.tagShrine : t.tagTourism;
+        const mins = Math.max(1, Math.round(spot.dist / 80));
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top-row">
+              <span class="spot-tag">${tagLabel}</span>
+              <span class="crowd-badge ${crowd.cls}">${crowdLabel}</span>
+            </div>
+            <div class="spot-name">${name}</div>
+            <div class="spot-dist">${t.distFmt(spot.dist, mins)}</div>
+          </div>
+          <button class="go-btn" onclick="startNavigation(${idx})">
+            ${t.goBtn}
+          </button>
+        `;
+        listEl.appendChild(card);
+      });
     }
 
     // =========================================================
     // 3. ルート案内＆道中マナー発動
     // =========================================================
-    async function startNavigation(name, destLat, destLng, type) {
-      activeDestination = { name, lat: destLat, lng: destLng, type };
+    async function startNavigation(spotIdx) {
+      const spot = currentSpots[spotIdx];
+      if (!spot) return;
+
+      activeDestination = spot;
       hasShownWalkManner = false;
       hasShownDestManner = false;
+      lastRouteMins = null;
 
+      const t = UI_TEXT[currentLang];
       document.getElementById('nav-banner').style.display = 'flex';
-      document.getElementById('nav-info').textContent = `🚶‍♂️ ${name} へ案内中`;
+      document.getElementById('nav-info').textContent = t.navTo(getSpotName(spot));
+      document.getElementById('nav-sub').textContent = t.navCalc;
 
-      const url = `https://router.project-osrm.org/route/v1/foot/${userLng},${userLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+      const url = `https://router.project-osrm.org/route/v1/foot/${userLng},${userLat};${spot.lng},${spot.lat}?overview=full&geometries=geojson`;
       try {
         const res = await fetch(url);
         const data = await res.json();
@@ -452,8 +694,8 @@
           map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 140], paddingBottomRight: [40, 220] });
 
           const distM = Math.round(route.distance);
-          const mins = Math.max(1, Math.round(route.duration / 60));
-          document.getElementById('nav-sub').textContent = `残り ${distM}m（約 ${mins}分）`;
+          lastRouteMins = Math.max(1, Math.round(route.duration / 60));
+          document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(distM, lastRouteMins);
         }
       } catch (e) {
         console.error(e);
@@ -462,13 +704,15 @@
       setTimeout(() => {
         if (activeDestination && !hasShownWalkManner) {
           hasShownWalkManner = true;
-          showModal(MANNER_RULES.street_walk[currentLang], '🚶‍♂️ 道中のマナーガイド');
+          activeModalType = 'walk';
+          showModal(MANNER_RULES.street_walk[currentLang], UI_TEXT[currentLang].modalWalkBadge);
         }
       }, 2000);
     }
 
     function stopNavigation() {
       activeDestination = null;
+      lastRouteMins = null;
       document.getElementById('nav-banner').style.display = 'none';
       if (routeLine) {
         map.removeLayer(routeLine);
@@ -485,12 +729,13 @@
 
         if (activeDestination) {
           const distToDest = Math.round(getDistance(userLat, userLng, activeDestination.lat, activeDestination.lng));
-          document.getElementById('nav-sub').textContent = `目的地まで残り ${distToDest}m`;
+          document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(distToDest, null);
 
           if (distToDest <= 80 && !hasShownDestManner) {
             hasShownDestManner = true;
+            activeModalType = 'dest';
             const rule = MANNER_RULES[activeDestination.type] || MANNER_RULES.tourism;
-            showModal(rule[currentLang], `📍 まもなく到着: ${activeDestination.name}`);
+            showModal(rule[currentLang], UI_TEXT[currentLang].modalDestBadge(getSpotName(activeDestination)));
           }
         }
       }, null, { enableHighAccuracy: true });
@@ -504,16 +749,21 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
 
-    function showModal(msg, badgeText) {
+    function updateModalContent(msg, badgeText) {
       document.getElementById('modal-badge').textContent = badgeText;
       document.getElementById('modal-title').textContent = msg.title;
       document.getElementById('modal-body').textContent = msg.body;
+    }
+
+    function showModal(msg, badgeText) {
+      updateModalContent(msg, badgeText);
       document.getElementById('modal-overlay').style.display = 'flex';
       if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
     }
 
     function closeModal() {
       document.getElementById('modal-overlay').style.display = 'none';
+      activeModalType = null;
     }
   </script>
 </body>
