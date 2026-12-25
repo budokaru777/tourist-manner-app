@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>旅ぽ</title>
+
+  <!-- PWA対応（ホーム画面に追加したときにフルスクリーン起動） -->
+  <meta name="theme-color" content="#137333" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="旅ぽ" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E8E3E'/%3E%3Cpath fill='%23FFFFFF' d='M90 36c-22 0-40 18-40 40 0 30 40 70 40 70s40-40 40-70c0-22-18-40-40-40zm0 54c-8 0-14-6-14-14s6-14 14-14 14 6 14 14-6 14-14 14z'/%3E%3C/svg%3E" />
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -54,7 +63,7 @@
       justify-content: space-between;
       padding: 0 8px 0 14px;
       z-index: 1000;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand {
@@ -79,24 +88,7 @@
       gap: 6px;
     }
 
-    /* スタンプバッジ */
-    #stamp-btn {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 16px;
-      border: 1px solid #b7d7c0;
-      background: #d7eedc;
-      color: #0d5224;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    /* 音声ON/OFFボタン */
-    #voice-toggle {
+    .icon-btn {
       width: 32px;
       height: 32px;
       border-radius: 50%;
@@ -110,7 +102,7 @@
       flex-shrink: 0;
     }
 
-    #voice-toggle.muted {
+    .icon-btn.muted {
       background: #f1f3f4;
       border-color: #dadce0;
       color: #5f6368;
@@ -147,25 +139,9 @@
       gap: 12px;
     }
 
-    .nav-text-wrap {
-      min-width: 0;
-      flex: 1;
-    }
-
-    #nav-info {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #nav-sub {
-      font-size: 13px;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
+    .nav-text-wrap { min-width: 0; flex: 1; }
+    #nav-info { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nav-sub { font-size: 13px; opacity: 0.92; margin-top: 2px; }
     #nav-cancel {
       background: rgba(255, 255, 255, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.4);
@@ -182,7 +158,7 @@
     #fab-location {
       position: fixed;
       right: 14px;
-      bottom: calc(272px + env(safe-area-inset-bottom));
+      bottom: calc(296px + env(safe-area-inset-bottom));
       width: 46px;
       height: 46px;
       border-radius: 50%;
@@ -195,11 +171,7 @@
       color: #137333;
       z-index: 999;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
-
-    #fab-location:active { transform: scale(0.94); }
-
     #fab-location.tracking {
       background: #1E8E3E;
       color: #ffffff;
@@ -227,7 +199,7 @@
       height: 4px;
       background: #a8cfb3;
       border-radius: 2px;
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
     }
 
     .sheet-header {
@@ -253,27 +225,26 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .gps-pill-btn.tracking {
       background: #1E8E3E;
       color: #ffffff;
       border-color: #1E8E3E;
     }
 
-    /* カテゴリ切り替えチップ */
-    #category-chips {
+    /* カテゴリチップ & 並び替えバー */
+    .chip-row {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       padding-bottom: 2px;
       -webkit-overflow-scrolling: touch;
     }
-    #category-chips::-webkit-scrollbar { display: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
 
     .cat-chip {
-      padding: 6px 12px;
-      border-radius: 16px;
+      padding: 5px 11px;
+      border-radius: 15px;
       border: 1px solid #b7d7c0;
       background: #ffffff;
       color: #2f5e3d;
@@ -283,11 +254,28 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
     .cat-chip.active {
       background: #1E8E3E;
       color: #ffffff;
       border-color: #1E8E3E;
+    }
+
+    .sort-chip {
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid #cce3d2;
+      background: #e6f4ea;
+      color: #137333;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sort-chip.active {
+      background: #137333;
+      color: #ffffff;
+      border-color: #137333;
     }
 
     /* スポットカード */
@@ -321,15 +309,10 @@
       align-items: flex-start;
       margin-bottom: 10px;
     }
-
-    .card-text-col {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .card-text-col { flex: 1; min-width: 0; }
     .spot-thumb {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid #c3dfc9;
@@ -365,13 +348,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-
-    .crowd-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-    }
-
+    .crowd-dot { width: 5px; height: 5px; border-radius: 50%; }
     .crowd-low { background: #d7eedc; color: #0d5224; }
     .crowd-low .crowd-dot { background: #1E8E3E; }
     .crowd-mid { background: #FEF7E0; color: #B06000; }
@@ -386,11 +363,7 @@
       margin-bottom: 3px;
       line-height: 1.3;
     }
-
-    .spot-dist {
-      font-size: 12px;
-      color: #3f5e48;
-    }
+    .spot-dist { font-size: 12px; color: #3f5e48; }
 
     .go-btn {
       background: #1E8E3E;
@@ -407,7 +380,6 @@
       justify-content: center;
       gap: 6px;
     }
-
     .go-btn:active { background: #137333; }
 
     .empty-card {
@@ -416,7 +388,7 @@
       text-align: center;
       background: #e6f2ea;
       border: 1px dashed #9fc8ab;
-      padding: 18px 14px;
+      padding: 16px 14px;
     }
 
     /* コンパス付き現在地マーカー */
@@ -428,7 +400,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .user-heading-cone {
       position: absolute;
       top: 0;
@@ -440,7 +411,6 @@
       transform-origin: center center;
       transition: transform 0.15s linear;
     }
-
     .user-center-dot {
       position: relative;
       width: 16px;
@@ -452,30 +422,30 @@
       z-index: 2;
     }
 
-    /* モーダル共通（マナー案内・スタンプ帳） */
+    /* モーダル共通 */
     .modal-overlay {
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(13, 40, 22, 0.52);
+      background: rgba(13, 40, 22, 0.54);
       z-index: 2000;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 18px;
     }
-
     .modal-box {
       background: #f2f8f4;
       border: 1px solid #c3dfc9;
       border-radius: 16px;
-      padding: 22px 20px 18px;
-      max-width: 360px;
+      padding: 20px 18px 18px;
+      max-width: 380px;
       width: 100%;
+      max-height: 82dvh;
+      overflow-y: auto;
       text-align: left;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
       animation: fadeUp 0.2s ease-out;
     }
-
     @keyframes fadeUp {
       from { transform: translateY(10px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -491,7 +461,6 @@
       border-radius: 12px;
       margin-bottom: 10px;
     }
-
     .modal-title {
       font-size: 18px;
       font-weight: 700;
@@ -499,14 +468,12 @@
       margin-bottom: 8px;
       line-height: 1.35;
     }
-
     .modal-body {
       font-size: 14px;
       line-height: 1.6;
       color: #243b2b;
       margin-bottom: 10px;
     }
-
     .modal-reason {
       font-size: 13px;
       line-height: 1.55;
@@ -515,14 +482,12 @@
       border-left: 3px solid #1E8E3E;
       padding: 8px 10px;
       border-radius: 6px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-
     .modal-actions {
       display: flex;
       gap: 8px;
     }
-
     .btn-secondary {
       background: #d7eedc;
       color: #0d5224;
@@ -538,7 +503,6 @@
       gap: 5px;
       flex-shrink: 0;
     }
-
     .btn-primary {
       background: #1E8E3E;
       color: #ffffff;
@@ -550,42 +514,35 @@
       flex: 1;
       cursor: pointer;
     }
-
     .btn-primary:active { background: #137333; }
 
-    /* スタンプ一覧 */
-    .stamp-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 10px;
+    /* お店で見せる多言語フレーズカード */
+    .phrase-item {
       background: #e6f4ea;
       border: 1px solid #c3dfc9;
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #16241a;
+      cursor: pointer;
     }
-
-    .stamp-status {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 10px;
-      background: #d7eedc;
+    .phrase-item:active { background: #d7eedc; }
+    .phrase-ja {
+      font-size: 17px;
+      font-weight: 700;
       color: #0d5224;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+    .phrase-local {
+      font-size: 12px;
+      color: #2f5e3d;
     }
 
-    .stamp-status.locked {
-      background: #e0e6e2;
-      color: #5f6368;
-    }
-
-    /* Leafletズームボタンの位置・色 */
+    /* ズームボタンの位置・色 */
     .leaflet-top.leaflet-left {
       top: auto;
       left: auto;
-      bottom: calc(328px + env(safe-area-inset-bottom));
+      bottom: calc(352px + env(safe-area-inset-bottom));
       right: 14px;
     }
     .leaflet-control-zoom {
@@ -612,10 +569,14 @@
       <span>旅ぽ</span>
     </div>
     <div class="top-controls">
-      <button id="stamp-btn" onclick="openStampModal()" aria-label="Manner stamps">
-        <span id="stamp-count">0/3</span>
+      <!-- お店で見せるフレーズカードボタン -->
+      <button id="phrase-btn" class="icon-btn" onclick="openPhraseModal()" aria-label="Show phrase card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+        </svg>
       </button>
-      <button id="voice-toggle" onclick="toggleVoice()" aria-label="Toggle voice guide">
+      <!-- 音声ガイドON/OFFボタン -->
+      <button id="voice-toggle" class="icon-btn" onclick="toggleVoice()" aria-label="Toggle voice guide">
         <svg id="voice-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
           <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
         </svg>
@@ -632,7 +593,7 @@
     </div>
   </div>
 
-  <!-- ナビゲーション中バナー -->
+  <!-- ナビゲーション中バー -->
   <div id="nav-banner">
     <div class="nav-text-wrap">
       <div id="nav-info"></div>
@@ -657,23 +618,29 @@
       <span class="sheet-title" id="sheet-title"></span>
       <button class="gps-pill-btn" id="gps-btn" onclick="startTracking()"></button>
     </div>
-    <!-- カテゴリ切り替えチップ -->
-    <div id="category-chips">
+    <!-- カテゴリ切り替え -->
+    <div id="category-chips" class="chip-row">
       <button class="cat-chip active" data-cat="tourism" onclick="selectCategory('tourism')"></button>
       <button class="cat-chip" data-cat="toilets" onclick="selectCategory('toilets')"></button>
       <button class="cat-chip" data-cat="waste" onclick="selectCategory('waste')"></button>
       <button class="cat-chip" data-cat="smoking" onclick="selectCategory('smoking')"></button>
     </div>
+    <!-- 並び替え・絞り込み -->
+    <div id="sort-chips" class="chip-row">
+      <button class="sort-chip active" data-sort="distance" onclick="selectSort('distance')"></button>
+      <button class="sort-chip" data-sort="crowd" onclick="selectSort('crowd')"></button>
+      <button class="sort-chip" data-sort="walk10" onclick="selectSort('walk10')"></button>
+    </div>
     <div id="spots-list"></div>
   </div>
 
-  <!-- マナー案内モーダル -->
+  <!-- マナー案内・トリビアモーダル -->
   <div id="modal-overlay" class="modal-overlay">
     <div class="modal-box">
       <div id="modal-badge" class="modal-badge"></div>
       <div id="modal-title" class="modal-title"></div>
       <div id="modal-body" class="modal-body"></div>
-      <div id="modal-reason" class="modal-reason"></div>
+      <div id="modal-reason" class="modal-reason" style="display:none;"></div>
       <div class="modal-actions">
         <button id="modal-speak" class="btn-secondary" onclick="speakCurrentModal()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -686,20 +653,44 @@
     </div>
   </div>
 
-  <!-- スタンプ帳モーダル -->
-  <div id="stamp-overlay" class="modal-overlay">
+  <!-- お店で見せる多言語フレーズカードモーダル -->
+  <div id="phrase-overlay" class="modal-overlay">
     <div class="modal-box">
-      <div id="stamp-modal-badge" class="modal-badge"></div>
-      <div id="stamp-modal-title" class="modal-title"></div>
-      <div id="stamp-modal-desc" class="modal-body"></div>
-      <div id="stamp-list"></div>
-      <div class="modal-actions" style="margin-top: 14px;">
-        <button id="stamp-modal-close" class="btn-primary" onclick="closeStampModal()"></button>
+      <div id="phrase-badge" class="modal-badge"></div>
+      <div id="phrase-title" class="modal-title"></div>
+      <div id="phrase-desc" class="modal-body"></div>
+      <div id="phrase-list"></div>
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button id="phrase-close" class="btn-primary" onclick="closePhraseModal()"></button>
       </div>
     </div>
   </div>
 
   <script>
+    // PWAインラインマニフェスト登録
+    (function setupManifest() {
+      const manifest = {
+        name: '旅ぽ - Walk & Manner Navi',
+        short_name: '旅ぽ',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f2f8f4',
+        theme_color: '#137333',
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%231E8E3E'/%3E%3Cpath fill='%23FFFFFF' d='M96 38c-24 0-43 19-43 43 0 32 43 75 43 75s43-43 43-75c0-24-19-43-43-43zm0 58c-8 0-15-7-15-15s7-15 15-15 15 7 15 15-7 15-15 15z'/%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
     const SPEECH_LANG_MAP = {
       ja: 'ja-JP',
       en: 'en-US',
@@ -718,10 +709,13 @@
         catToilets: 'トイレ',
         catWaste: 'ゴミ箱',
         catSmoking: '喫煙所',
+        sortDistance: '近い順',
+        sortCrowd: '空いている順',
+        sortWalk10: '徒歩10分以内',
         emptyTitle: '現在地から近くのスポットを探す',
-        emptyDesc: '観光地・トイレ・ゴミ箱・喫煙所を表示し、音声と背景解説でマナーを案内します。',
+        emptyDesc: '地図をタップすると、その周辺の建物や名所の概要を自動で調べられます。',
         searching: '周辺のスポットを検索中...',
-        notFound: '近くに該当するスポットが見つかりませんでした。',
+        notFound: '該当するスポットが見つかりませんでした。',
         searchError: '検索に失敗しました。再度お試しください。',
         tagShrine: '神社・寺院',
         tagTourism: '観光スポット',
@@ -740,14 +734,15 @@
         crowdHigh: '混雑',
         modalWalkBadge: '道中のマナーガイド',
         modalDestBadge: (name) => `まもなく到着: ${name}`,
+        modalTriviaBadge: '周辺スポット情報',
+        modalTriviaLoading: '周辺の情報を調べています...',
+        modalTriviaEmpty: 'この地点の近くに詳細情報が見つかりませんでした。',
         modalSpeak: '音声',
-        modalClose: '理解した',
-        stampTitle: 'マナースタンプ',
-        stampBadge: '旅の記録',
-        stampDesc: '道中や目的地でマナーを学ぶとスタンプが記録されます。',
-        stampDone: '習得済み',
-        stampLocked: '未習得',
-        stampClose: '閉じる',
+        modalClose: '閉じる',
+        phraseBadge: 'お店で見せるカード',
+        phraseTitle: 'そのまま見せて伝える',
+        phraseDesc: 'フレーズをタップすると日本語で音声再生できます。',
+        phraseClose: '閉じる',
         alertNoGps: '位置情報が利用できないため、大阪周辺を表示します。',
         alertFallback: '現在地を取得できなかったため、大阪周辺を表示します。'
       },
@@ -761,8 +756,11 @@
         catToilets: 'Restrooms',
         catWaste: 'Trash Bins',
         catSmoking: 'Smoking Area',
+        sortDistance: 'Nearest',
+        sortCrowd: 'Less Crowded',
+        sortWalk10: 'Under 10 min',
         emptyTitle: 'Find spots near your location',
-        emptyDesc: 'Locate sights, restrooms, trash bins, and smoking areas with voice etiquette guides.',
+        emptyDesc: 'Tap anywhere on the map to check info about nearby buildings and landmarks.',
         searching: 'Searching nearby...',
         notFound: 'No matching spots found nearby.',
         searchError: 'Search failed. Please try again.',
@@ -783,14 +781,15 @@
         crowdHigh: 'Crowded',
         modalWalkBadge: 'Walking Etiquette',
         modalDestBadge: (name) => `Arriving soon: ${name}`,
+        modalTriviaBadge: 'Place Info',
+        modalTriviaLoading: 'Looking up this area...',
+        modalTriviaEmpty: 'No detailed information found at this point.',
         modalSpeak: 'Listen',
-        modalClose: 'Got it',
-        stampTitle: 'Manner Stamps',
-        stampBadge: 'Progress',
-        stampDesc: 'Learn local etiquette along your route to collect stamps.',
-        stampDone: 'Earned',
-        stampLocked: 'Locked',
-        stampClose: 'Close',
+        modalClose: 'Close',
+        phraseBadge: 'Show to Staff',
+        phraseTitle: 'Useful Shop Phrases',
+        phraseDesc: 'Tap any card to play the Japanese audio.',
+        phraseClose: 'Close',
         alertNoGps: 'Location unavailable. Showing spots around Osaka.',
         alertFallback: 'Could not get location. Showing spots around Osaka.'
       },
@@ -804,8 +803,11 @@
         catToilets: '洗手间',
         catWaste: '垃圾桶',
         catSmoking: '吸烟区',
+        sortDistance: '按距离',
+        sortCrowd: '人少优先',
+        sortWalk10: '步行10分钟内',
         emptyTitle: '查找附近的地点',
-        emptyDesc: '查找景点、洗手间、垃圾桶及吸烟区，并提供语音礼仪指南。',
+        emptyDesc: '点击地图任意位置可查看周边建筑或景点的简介。',
         searching: '正在搜索附近...',
         notFound: '附近未找到符合条件的地点。',
         searchError: '搜索失败，请重试。',
@@ -826,14 +828,15 @@
         crowdHigh: '拥挤',
         modalWalkBadge: '步行礼仪指南',
         modalDestBadge: (name) => `即将到达: ${name}`,
+        modalTriviaBadge: '周边简介',
+        modalTriviaLoading: '正在查询该地点信息...',
+        modalTriviaEmpty: '未找到该地点附近的详细信息。',
         modalSpeak: '朗读',
-        modalClose: '已了解',
-        stampTitle: '礼仪印章',
-        stampBadge: '记录',
-        stampDesc: '在途中学习当地礼仪即可收集印章。',
-        stampDone: '已获得',
-        stampLocked: '未获得',
-        stampClose: '关闭',
+        modalClose: '关闭',
+        phraseBadge: '展示给店员',
+        phraseTitle: '实用会话卡片',
+        phraseDesc: '点击卡片可播放日语语音。',
+        phraseClose: '关闭',
         alertNoGps: '无法使用定位，将显示大阪周边。',
         alertFallback: '无法获取当前位置，将显示大阪周边。'
       },
@@ -847,8 +850,11 @@
         catToilets: '화장실',
         catWaste: '쓰레기통',
         catSmoking: '흡연구역',
+        sortDistance: '가까운 순',
+        sortCrowd: '여유로운 순',
+        sortWalk10: '도보 10분 이내',
         emptyTitle: '주변 장소 찾기',
-        emptyDesc: '관광지, 화장실, 쓰레기통, 흡연구역을 찾고 음성 에티켓 가이드를 제공합니다.',
+        emptyDesc: '지도의 원하는 위치를 탭하면 주변 건물이나 명소 정보를 확인할 수 있습니다.',
         searching: '주변 장소를 검색 중...',
         notFound: '주변에 해당 장소가 없습니다.',
         searchError: '검색에 실패했습니다. 다시 시도해 주세요.',
@@ -869,18 +875,28 @@
         crowdHigh: '혼잡',
         modalWalkBadge: '이동 중 에티켓',
         modalDestBadge: (name) => `곧 도착: ${name}`,
-        modalClose: '이해했습니다',
+        modalTriviaBadge: '주변 장소 정보',
+        modalTriviaLoading: '이 위치의 정보를 찾고 있습니다...',
+        modalTriviaEmpty: '이 위치 근처의 상세 정보를 찾을 수 없습니다.',
         modalSpeak: '음성',
-        stampTitle: '에티켓 스탬프',
-        stampBadge: '기록',
-        stampDesc: '이동 중 현지 에티켓을 익히면 스탬프가 기록됩니다.',
-        stampDone: '획득',
-        stampLocked: '미획득',
-        stampClose: '닫기',
+        modalClose: '닫기',
+        phraseBadge: '직원에게 보여주기',
+        phraseTitle: '실용 회화 카드',
+        phraseDesc: '카드를 탭하면 일본어 음성이 재생됩니다.',
+        phraseClose: '닫기',
         alertNoGps: '위치 정보를 사용할 수 없어 오사카 주변을 표시합니다.',
         alertFallback: '현재 위치를 가져올 수 없어 오사카 주변을 표시합니다.'
       }
     };
+
+    const SHOP_PHRASES = [
+      { ja: 'クレジットカードは使えますか？', en: 'Can I pay by credit card?', zh: '可以使用信用卡吗？', ko: '신용카드로 결제할 수 있나요?' },
+      { ja: '持ち帰りでお願いします。', en: 'Takeout, please.', zh: '请帮我打包带走。', ko: '포장해 주세요.' },
+      { ja: 'お会計をお願いします。', en: 'Check, please.', zh: '请结账。', ko: '계산해 주세요.' },
+      { ja: 'トイレはどこですか？', en: 'Where is the restroom?', zh: '请问洗手间在哪里？', ko: '화장실이 어디에 있나요?' },
+      { ja: 'ゴミ箱はありますか？', en: 'Do you have a trash bin?', zh: '请问有垃圾桶吗？', ko: '쓰레기통이 있나요?' },
+      { ja: 'アレルギーがあります。', en: 'I have a food allergy.', zh: '我有食物过敏。', ko: '음식 알레르기가 있습니다.' }
+    ];
 
     const MANNER_RULES = {
       street_walk: {
@@ -951,14 +967,6 @@
       }
     };
 
-    const STAMP_KEYS = ['street_walk', 'shrine_temple', 'tourism'];
-    let earnedStamps = [];
-    try {
-      earnedStamps = JSON.parse(localStorage.getItem('tabipo_stamps') || '[]');
-    } catch (e) {
-      earnedStamps = [];
-    }
-
     const browserLang = navigator.language.slice(0, 2);
     let currentLang = ['en', 'zh', 'ko', 'ja'].includes(browserLang) ? browserLang : 'en';
     document.getElementById('lang-select').value = currentLang;
@@ -983,22 +991,48 @@
     let currentSpots = [];
     let gpsState = 'idle';
     let currentCategory = 'tourism';
-    let activeModalType = null;
+    let currentSort = 'distance';
+    let activeModalSpeech = '';
     let lastRouteMins = null;
     let voiceEnabled = true;
 
-    function updateStampCount() {
-      document.getElementById('stamp-count').textContent = `${earnedStamps.length}/${STAMP_KEYS.length}`;
-    }
+    // 地図の任意の場所をタップすると周辺トリビアを取得
+    map.on('click', (e) => {
+      lookupMapTrivia(e.latlng.lat, e.latlng.lng);
+    });
 
-    function earnStamp(key) {
-      if (!STAMP_KEYS.includes(key)) return;
-      if (!earnedStamps.includes(key)) {
-        earnedStamps.push(key);
+    async function lookupMapTrivia(lat, lng) {
+      const t = UI_TEXT[currentLang];
+      showInfoModal(t.modalTriviaBadge, t.modalTriviaLoading, '', '');
+
+      const query = `[out:json][timeout:6];(node["name"](around:80,${lat},${lng});way["name"](around:80,${lat},${lng}););out center 1;`;
+      try {
+        const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
+        const data = await res.json();
+        const el = data.elements && data.elements[0];
+        if (!el || !el.tags || !el.tags.name) {
+          showInfoModal(t.modalTriviaBadge, t.modalTriviaEmpty, '', '');
+          return;
+        }
+        const name = currentLang === 'ja' ? el.tags.name : (el.tags['name:en'] || el.tags.name);
+        let summaryText = '';
         try {
-          localStorage.setItem('tabipo_stamps', JSON.stringify(earnedStamps));
+          const wikiLang = currentLang === 'ja' ? 'ja' : 'en';
+          const wikiTitle = currentLang === 'ja' ? el.tags.name : (el.tags['name:en'] || el.tags.name);
+          const wRes = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`);
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            if (wData.extract) summaryText = wData.extract;
+          }
         } catch (e) {}
-        updateStampCount();
+
+        if (!summaryText) {
+          summaryText = el.tags.description || name;
+        }
+        showInfoModal(t.modalTriviaBadge, name, summaryText, '');
+        speakText(`${name}. ${summaryText.slice(0, 140)}`);
+      } catch (e) {
+        showInfoModal(t.modalTriviaBadge, t.modalTriviaEmpty, '', '');
       }
     }
 
@@ -1019,57 +1053,40 @@
       }
     }
 
-    function speakText(text) {
-      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    function speakText(text, forceLang) {
+      if (!forceLang && !voiceEnabled) return;
+      if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = SPEECH_LANG_MAP[currentLang] || 'en-US';
+      utter.lang = forceLang || SPEECH_LANG_MAP[currentLang] || 'en-US';
       utter.rate = 0.98;
       window.speechSynthesis.speak(utter);
     }
 
     function speakCurrentModal() {
-      if (!activeModalType) return;
-      const rule = MANNER_RULES[activeModalType] || MANNER_RULES.tourism;
-      const msg = rule[currentLang];
-      const wasMuted = !voiceEnabled;
-      if (wasMuted) {
-        // 手動再生ボタンはミュート中でも再生
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(`${msg.title}. ${msg.body}`);
-        u.lang = SPEECH_LANG_MAP[currentLang] || 'en-US';
-        window.speechSynthesis.speak(u);
-      } else {
-        speakText(`${msg.title}. ${msg.body}`);
-      }
+      if (!activeModalSpeech || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(activeModalSpeech);
+      u.lang = SPEECH_LANG_MAP[currentLang] || 'en-US';
+      window.speechSynthesis.speak(u);
     }
 
-    // コンパス連動（端末の向き）
     function initCompass() {
       const handleOrientation = (e) => {
         let heading = null;
-        if (typeof e.webkitCompassHeading === 'number') {
-          heading = e.webkitCompassHeading;
-        } else if (typeof e.alpha === 'number') {
-          heading = (360 - e.alpha) % 360;
-        }
+        if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+        else if (typeof e.alpha === 'number') heading = (360 - e.alpha) % 360;
         if (heading !== null && !isNaN(heading)) {
           userHeading = heading;
           const cone = document.getElementById('user-heading-cone');
           if (cone) cone.style.transform = `rotate(${userHeading}deg)`;
         }
       };
-
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission()
-          .then((res) => {
-            if (res === 'granted') {
-              window.addEventListener('deviceorientation', handleOrientation, true);
-            }
-          })
+          .then((res) => { if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation, true); })
           .catch(() => {});
-      } else if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
+      } else if ('DeviceOrientationEvent' in window) {
         window.addEventListener('deviceorientationabsolute', handleOrientation, true);
         window.addEventListener('deviceorientation', handleOrientation, true);
       }
@@ -1081,19 +1098,16 @@
       const hour = now.getHours();
       const day = now.getDay();
       const isWeekend = (day === 0 || day === 6);
-
       let score = 0;
       if (hour >= 11 && hour <= 16) score += 2;
       else if (hour >= 9 && hour <= 18) score += 1;
       if (isWeekend) score += 1;
-
       const hash = Math.abs(spot.id) % 3;
       if (hash === 0) score += 1;
       if (hash === 2) score -= 1;
-
-      if (score >= 3) return { cls: 'crowd-high', textKey: 'crowdHigh' };
-      if (score >= 1) return { cls: 'crowd-mid', textKey: 'crowdMid' };
-      return { cls: 'crowd-low', textKey: 'crowdLow' };
+      if (score >= 3) return { score: 3, cls: 'crowd-high', textKey: 'crowdHigh' };
+      if (score >= 1) return { score: 2, cls: 'crowd-mid', textKey: 'crowdMid' };
+      return { score: 1, cls: 'crowd-low', textKey: 'crowdLow' };
     }
 
     function changeLanguage() {
@@ -1106,15 +1120,7 @@
         const dist = Math.round(getDistance(userLat, userLng, activeDestination.lat, activeDestination.lng));
         document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(dist, lastRouteMins);
       }
-      if (document.getElementById('modal-overlay').style.display === 'flex' && activeModalType) {
-        const badge = activeModalType === 'street_walk'
-          ? UI_TEXT[currentLang].modalWalkBadge
-          : UI_TEXT[currentLang].modalDestBadge(activeDestination ? getSpotName(activeDestination) : '');
-        updateModalContent(MANNER_RULES[activeModalType][currentLang], badge);
-      }
-      if (document.getElementById('stamp-overlay').style.display === 'flex') {
-        renderStampList();
-      }
+      if (document.getElementById('phrase-overlay').style.display === 'flex') renderPhrases();
     }
 
     function getSpotName(spot) {
@@ -1131,15 +1137,11 @@
       document.getElementById('modal-close').textContent = t.modalClose;
       document.getElementById('modal-speak-label').textContent = t.modalSpeak;
 
-      const chipMap = {
-        tourism: t.catTourism,
-        toilets: t.catToilets,
-        waste: t.catWaste,
-        smoking: t.catSmoking
-      };
-      document.querySelectorAll('.cat-chip').forEach(btn => {
-        btn.textContent = chipMap[btn.dataset.cat];
-      });
+      const chipMap = { tourism: t.catTourism, toilets: t.catToilets, waste: t.catWaste, smoking: t.catSmoking };
+      document.querySelectorAll('.cat-chip').forEach(btn => { btn.textContent = chipMap[btn.dataset.cat]; });
+
+      const sortMap = { distance: t.sortDistance, crowd: t.sortCrowd, walk10: t.sortWalk10 };
+      document.querySelectorAll('.sort-chip').forEach(btn => { btn.textContent = sortMap[btn.dataset.sort]; });
 
       const gpsBtn = document.getElementById('gps-btn');
       if (gpsState === 'idle') gpsBtn.textContent = t.gpsIdle;
@@ -1155,7 +1157,6 @@
           </div>
         `;
       }
-      updateStampCount();
     }
 
     applyUITranslations();
@@ -1168,6 +1169,14 @@
       if (gpsState === 'tracking' || gpsState === 'fallback') {
         fetchNearbySpots(userLat, userLng, cat);
       }
+    }
+
+    function selectSort(sort) {
+      currentSort = sort;
+      document.querySelectorAll('.sort-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === sort);
+      });
+      if (currentSpots.length > 0) renderSpots();
     }
 
     function startTracking() {
@@ -1236,43 +1245,27 @@
           way["amenity"="place_of_worship"]["religion"~"shinto|buddhist"](around:1500,${lat},${lng});
         `;
       } else if (category === 'toilets') {
-        queryBody = `
-          node["amenity"="toilets"](around:1000,${lat},${lng});
-          way["amenity"="toilets"](around:1000,${lat},${lng});
-        `;
+        queryBody = `node["amenity"="toilets"](around:1000,${lat},${lng});way["amenity"="toilets"](around:1000,${lat},${lng});`;
       } else if (category === 'waste') {
-        queryBody = `
-          node["amenity"="waste_basket"](around:1000,${lat},${lng});
-          node["amenity"="waste_disposal"](around:1000,${lat},${lng});
-        `;
+        queryBody = `node["amenity"="waste_basket"](around:1000,${lat},${lng});node["amenity"="waste_disposal"](around:1000,${lat},${lng});`;
       } else if (category === 'smoking') {
-        queryBody = `
-          node["amenity"="smoking_area"](around:1200,${lat},${lng});
-          node["smoking"="designated"](around:1200,${lat},${lng});
-        `;
+        queryBody = `node["amenity"="smoking_area"](around:1200,${lat},${lng});node["smoking"="designated"](around:1200,${lat},${lng});`;
       }
 
-      const query = `[out:json][timeout:10];(${queryBody});out center 15;`;
-
+      const query = `[out:json][timeout:10];(${queryBody});out center 18;`;
       try {
-        const res = await fetch('https://overpass-api.de/api/interpreter', {
-          method: 'POST',
-          body: query
-        });
+        const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
         const data = await res.json();
 
         currentSpots = data.elements
-          .filter(el => {
-            if (category === 'tourism') return el.tags && (el.tags.name || el.tags['name:en']);
-            return true;
-          })
+          .filter(el => category === 'tourism' ? (el.tags && (el.tags.name || el.tags['name:en'])) : true)
           .map(el => {
             const sLat = el.lat || el.center.lat;
             const sLng = el.lon || el.center.lon;
             const tags = el.tags || {};
             const isShrine = tags.amenity === 'place_of_worship';
             const dist = Math.round(getDistance(lat, lng, sLat, sLng));
-            return {
+            const spotObj = {
               id: el.id,
               category,
               nameJa: tags.name || '',
@@ -1283,26 +1276,23 @@
               type: isShrine ? 'shrine_temple' : 'tourism',
               thumb: null
             };
-          })
-          .sort((a, b) => a.dist - b.dist);
+            spotObj.crowd = getCrowdLevel(spotObj);
+            return spotObj;
+          });
 
         renderSpots();
-        if (category === 'tourism') {
-          loadWikipediaThumbs();
-        }
+        if (category === 'tourism') loadWikipediaThumbs();
       } catch (e) {
         listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${UI_TEXT[currentLang].searchError}</div></div>`;
       }
     }
 
-    // Wikipedia無料APIからスポット写真を自動取得
     async function loadWikipediaThumbs() {
       const targets = currentSpots.slice(0, 6);
       for (const spot of targets) {
         if (!spot.nameJa) continue;
         try {
-          const url = `https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spot.nameJa)}`;
-          const res = await fetch(url);
+          const res = await fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spot.nameJa)}`);
           if (!res.ok) continue;
           const info = await res.json();
           if (info.thumbnail && info.thumbnail.source) {
@@ -1317,6 +1307,19 @@
       }
     }
 
+    function getFilteredSortedSpots() {
+      let list = [...currentSpots];
+      if (currentSort === 'walk10') {
+        list = list.filter(s => s.dist <= 800);
+      }
+      if (currentSort === 'crowd' && currentCategory === 'tourism') {
+        list.sort((a, b) => (a.crowd ? a.crowd.score : 9) - (b.crowd ? b.crowd.score : 9) || a.dist - b.dist);
+      } else {
+        list.sort((a, b) => a.dist - b.dist);
+      }
+      return list;
+    }
+
     function renderSpots() {
       const t = UI_TEXT[currentLang];
       const listEl = document.getElementById('spots-list');
@@ -1324,17 +1327,17 @@
       spotMarkers.forEach(m => map.removeLayer(m));
       spotMarkers = [];
 
-      if (currentSpots.length === 0) {
+      const displayList = getFilteredSortedSpots();
+      if (displayList.length === 0) {
         listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.notFound}</div></div>`;
         return;
       }
 
       listEl.innerHTML = '';
-      currentSpots.forEach((spot, idx) => {
+      displayList.forEach(spot => {
         const name = getSpotName(spot);
-        const crowd = getCrowdLevel(spot);
+        const crowd = spot.crowd;
         const crowdLabel = crowd ? t[crowd.textKey] : '';
-
         const popupHtml = crowd ? `<b>${name}</b><br>${crowdLabel}` : `<b>${name}</b>`;
         const marker = L.marker([spot.lat, spot.lng]).addTo(map).bindPopup(popupHtml);
         spotMarkers.push(marker);
@@ -1366,7 +1369,7 @@
             </div>
             <img id="thumb-${spot.id}" class="spot-thumb" src="${thumbSrc}" alt="" style="${thumbStyle}" />
           </div>
-          <button class="go-btn" onclick="startNavigation(${idx})">
+          <button class="go-btn" onclick="startNavigationById(${spot.id})">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
             </svg>
@@ -1377,8 +1380,8 @@
       });
     }
 
-    async function startNavigation(spotIdx) {
-      const spot = currentSpots[spotIdx];
+    async function startNavigationById(spotId) {
+      const spot = currentSpots.find(s => s.id === spotId);
       if (!spot) return;
 
       activeDestination = spot;
@@ -1399,11 +1402,9 @@
         if (data.routes && data.routes.length > 0) {
           const route = data.routes[0];
           const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-
           if (routeLine) map.removeLayer(routeLine);
           routeLine = L.polyline(coords, { color: '#1E8E3E', weight: 6, opacity: 0.9 }).addTo(map);
-          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 270] });
-
+          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 290] });
           const distM = Math.round(route.distance);
           lastRouteMins = Math.max(1, Math.round(route.duration / 60));
           document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(distM, lastRouteMins);
@@ -1414,7 +1415,10 @@
         setTimeout(() => {
           if (activeDestination && !hasShownWalkManner) {
             hasShownWalkManner = true;
-            showMannerModal('street_walk', UI_TEXT[currentLang].modalWalkBadge);
+            const msg = MANNER_RULES.street_walk[currentLang];
+            showInfoModal(UI_TEXT[currentLang].modalWalkBadge, msg.title, msg.body, msg.reason);
+            if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+            speakText(`${msg.title}. ${msg.body}`);
           }
         }, 1800);
       }
@@ -1425,10 +1429,7 @@
       lastRouteMins = null;
       document.getElementById('nav-banner').style.display = 'none';
       document.getElementById('top-bar').style.display = 'flex';
-      if (routeLine) {
-        map.removeLayer(routeLine);
-        routeLine = null;
-      }
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
@@ -1438,15 +1439,16 @@
         userLat = pos.coords.latitude;
         userLng = pos.coords.longitude;
         updateUserMarker(userLat, userLng);
-
         if (activeDestination) {
           const distToDest = Math.round(getDistance(userLat, userLng, activeDestination.lat, activeDestination.lng));
           document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(distToDest, null);
-
           if (activeDestination.category === 'tourism' && distToDest <= 80 && !hasShownDestManner) {
             hasShownDestManner = true;
             const ruleKey = activeDestination.type === 'shrine_temple' ? 'shrine_temple' : 'tourism';
-            showMannerModal(ruleKey, UI_TEXT[currentLang].modalDestBadge(getSpotName(activeDestination)));
+            const msg = MANNER_RULES[ruleKey][currentLang];
+            showInfoModal(UI_TEXT[currentLang].modalDestBadge(getSpotName(activeDestination)), msg.title, msg.body, msg.reason);
+            if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+            speakText(`${msg.title}. ${msg.body}`);
           }
         }
       }, null, { enableHighAccuracy: true });
@@ -1460,59 +1462,57 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function updateModalContent(msg, badgeText) {
-      document.getElementById('modal-badge').textContent = badgeText;
-      document.getElementById('modal-title').textContent = msg.title;
-      document.getElementById('modal-body').textContent = msg.body;
-      document.getElementById('modal-reason').textContent = msg.reason;
-    }
-
-    function showMannerModal(ruleKey, badgeText) {
-      activeModalType = ruleKey;
-      const msg = MANNER_RULES[ruleKey][currentLang];
-      updateModalContent(msg, badgeText);
+    function showInfoModal(badge, title, body, reason) {
+      document.getElementById('modal-badge').textContent = badge;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const reasonEl = document.getElementById('modal-reason');
+      if (reason) {
+        reasonEl.textContent = reason;
+        reasonEl.style.display = 'block';
+      } else {
+        reasonEl.style.display = 'none';
+      }
+      activeModalSpeech = `${title}. ${body}`;
       document.getElementById('modal-overlay').style.display = 'flex';
-      if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
-      speakText(`${msg.title}. ${msg.body}`);
     }
 
     function closeMannerModal() {
-      if (activeModalType) {
-        earnStamp(activeModalType);
-      }
       document.getElementById('modal-overlay').style.display = 'none';
-      activeModalType = null;
+      activeModalSpeech = '';
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
-    function renderStampList() {
+    function renderPhrases() {
       const t = UI_TEXT[currentLang];
-      document.getElementById('stamp-modal-badge').textContent = t.stampBadge;
-      document.getElementById('stamp-modal-title').textContent = t.stampTitle;
-      document.getElementById('stamp-modal-desc').textContent = t.stampDesc;
-      document.getElementById('stamp-modal-close').textContent = t.stampClose;
+      document.getElementById('phrase-badge').textContent = t.phraseBadge;
+      document.getElementById('phrase-title').textContent = t.phraseTitle;
+      document.getElementById('phrase-desc').textContent = t.phraseDesc;
+      document.getElementById('phrase-close').textContent = t.phraseClose;
 
-      const list = document.getElementById('stamp-list');
-      list.innerHTML = '';
-      STAMP_KEYS.forEach(key => {
-        const done = earnedStamps.includes(key);
-        const row = document.createElement('div');
-        row.className = 'stamp-item';
-        row.innerHTML = `
-          <span>${MANNER_RULES[key][currentLang].title}</span>
-          <span class="stamp-status ${done ? '' : 'locked'}">${done ? t.stampDone : t.stampLocked}</span>
+      const listEl = document.getElementById('phrase-list');
+      listEl.innerHTML = '';
+      SHOP_PHRASES.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'phrase-item';
+        div.onclick = () => speakText(item.ja, 'ja-JP');
+        const sub = currentLang === 'ja' ? item.en : item[currentLang];
+        div.innerHTML = `
+          <div class="phrase-ja">${item.ja}</div>
+          <div class="phrase-local">${sub}</div>
         `;
-        list.appendChild(row);
+        listEl.appendChild(div);
       });
     }
 
-    function openStampModal() {
-      renderStampList();
-      document.getElementById('stamp-overlay').style.display = 'flex';
+    function openPhraseModal() {
+      renderPhrases();
+      document.getElementById('phrase-overlay').style.display = 'flex';
     }
 
-    function closeStampModal() {
-      document.getElementById('stamp-overlay').style.display = 'none';
+    function closePhraseModal() {
+      document.getElementById('phrase-overlay').style.display = 'none';
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
   </script>
 </body>
