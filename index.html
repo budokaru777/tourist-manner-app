@@ -3,145 +3,239 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>旅ぽ - Walk & Manner Navi</title>
+  <title>旅ぽ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+
     body {
       display: flex;
       flex-direction: column;
       height: 100vh;
       height: 100dvh;
       width: 100%;
-      background: #e9ecef;
+      background: #e5e3df;
       overflow: hidden;
       position: fixed;
       top: 0;
       left: 0;
+      color: #202124;
     }
 
-    /* ヘッダー */
-    #header {
+    /* 地図エリア */
+    #map {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Googleマップ風フローティング検索ヘッダー */
+    #top-bar {
       position: fixed;
-      top: calc(10px + env(safe-area-inset-top));
+      top: calc(12px + env(safe-area-inset-top));
       left: 12px;
       right: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #1d1d1f;
-      padding: 10px 14px;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      height: 48px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 2px 6px rgba(60, 64, 67, 0.25), 0 1px 2px rgba(60, 64, 67, 0.15);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 18px;
       z-index: 1000;
     }
-    #header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
-    #lang-select {
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid #e5e5ea;
-      background: #f2f2f7;
-      font-size: 13px;
-      font-weight: 600;
-      color: #1d1d1f;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #202124;
+      letter-spacing: -0.2px;
     }
 
-    #map { flex: 1; width: 100%; height: 100%; z-index: 1; }
+    .brand-icon {
+      width: 20px;
+      height: 20px;
+      color: #1A73E8;
+      flex-shrink: 0;
+    }
 
-    /* ナビゲーション中バー */
+    #lang-select {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 17px;
+      border: 1px solid #dadce0;
+      background: #f8f9fa;
+      color: #3c4043;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ナビゲーション中バナー（Googleマップのナビと同じグリーン） */
     #nav-banner {
       display: none;
       position: fixed;
-      top: calc(68px + env(safe-area-inset-top));
+      top: calc(12px + env(safe-area-inset-top));
       left: 12px;
       right: 12px;
-      background: #007AFF;
-      color: #fff;
+      background: #188038;
+      color: #ffffff;
       padding: 12px 16px;
       border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(0,122,255,0.35);
-      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      z-index: 1100;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
-    #nav-info { font-size: 14px; font-weight: 700; }
-    #nav-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-    #nav-cancel {
-      background: rgba(255,255,255,0.25);
-      border: none;
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
+
+    .nav-text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    #nav-info {
+      font-size: 15px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #nav-sub {
+      font-size: 13px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    #nav-cancel {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    /* 下部パネル */
+    /* 右下の現在地フローティングボタン */
+    #fab-location {
+      position: fixed;
+      right: 14px;
+      bottom: calc(215px + env(safe-area-inset-bottom));
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 2px 6px rgba(60, 64, 67, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5f6368;
+      z-index: 999;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    #fab-location:active {
+      transform: scale(0.94);
+    }
+
+    #fab-location.tracking {
+      color: #1A73E8;
+    }
+
+    /* 下部ボトムシート */
     #bottom-sheet {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 22px 22px 0 0;
-      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(60, 64, 67, 0.16);
       z-index: 1000;
       display: flex;
       flex-direction: column;
     }
+
     .sheet-handle {
       width: 36px;
       height: 4px;
-      background: #d1d1d6;
+      background: #dadce0;
       border-radius: 2px;
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
     }
+
     .sheet-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .sheet-title { font-size: 15px; font-weight: 800; color: #1d1d1f; }
-    .gps-btn {
-      background: #1d1d1f;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .gps-btn.tracking { background: #34C759; }
 
-    /* スポットカード */
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #202124;
+    }
+
+    .gps-pill-btn {
+      background: #E8F0FE;
+      color: #1967D2;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gps-pill-btn.tracking {
+      background: #E6F4EA;
+      color: #137333;
+    }
+
+    /* 横スクロールのスポットカード */
     #spots-list {
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
     }
-    #spots-list::-webkit-scrollbar { display: none; }
+
+    #spots-list::-webkit-scrollbar {
+      display: none;
+    }
 
     .spot-card {
       min-width: 78vw;
       max-width: 280px;
-      background: #f8f9fa;
-      border: 1px solid #e5e5ea;
-      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
       padding: 14px;
       scroll-snap-align: start;
       flex-shrink: 0;
@@ -149,106 +243,202 @@
       flex-direction: column;
       justify-content: space-between;
     }
+
     .card-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
-      gap: 6px;
+      gap: 8px;
     }
-    .spot-tag { font-size: 11px; color: #007AFF; font-weight: 700; }
-    
-    /* 混雑状況バッジ */
+
+    .spot-tag {
+      font-size: 11px;
+      color: #5f6368;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    /* 混雑状況バッジ（ドット＋テキスト） */
     .crowd-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
       white-space: nowrap;
     }
-    .crowd-low { background: #E3F9E5; color: #1B7F2A; }
-    .crowd-mid { background: #FFF4E5; color: #B25E09; }
-    .crowd-high { background: #FFE5E5; color: #D70015; }
 
-    .spot-name { font-size: 16px; font-weight: 800; color: #1d1d1f; margin-bottom: 4px; line-height: 1.3; }
-    .spot-dist { font-size: 12px; color: #6c6c70; margin-bottom: 12px; }
+    .crowd-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .crowd-low { background: #E6F4EA; color: #137333; }
+    .crowd-low .crowd-dot { background: #1E8E3E; }
+
+    .crowd-mid { background: #FEF7E0; color: #B06000; }
+    .crowd-mid .crowd-dot { background: #F9AB00; }
+
+    .crowd-high { background: #FCE8E6; color: #C5221F; }
+    .crowd-high .crowd-dot { background: #D93025; }
+
+    .spot-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .spot-dist {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 12px;
+    }
+
     .go-btn {
-      background: #007AFF;
-      color: #fff;
+      background: #1A73E8;
+      color: #ffffff;
       border: none;
-      padding: 11px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
       width: 100%;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .go-btn:active { transform: scale(0.98); opacity: 0.9; }
 
-    /* 道中マナーポップアップ */
+    .go-btn:active {
+      background: #1765CC;
+    }
+
+    .empty-card {
+      min-width: 100%;
+      max-width: 100%;
+      text-align: center;
+      background: #f8f9fa;
+      border: 1px dashed #dadce0;
+    }
+
+    /* 道中マナー案内モーダル */
     #modal-overlay {
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.55);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(32, 33, 36, 0.5);
       z-index: 2000;
       justify-content: center;
       align-items: center;
       padding: 20px;
     }
+
     #modal-box {
-      background: #fff;
-      border-radius: 22px;
-      padding: 24px 20px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px 20px 20px;
       max-width: 360px;
       width: 100%;
-      text-align: center;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
-      animation: pop 0.25s ease-out;
+      text-align: left;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      animation: fadeUp 0.2s ease-out;
     }
-    @keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    @keyframes fadeUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
     #modal-badge {
       display: inline-block;
-      background: #FFE5E5;
-      color: #D70015;
-      font-size: 12px;
+      background: #E8F0FE;
+      color: #1967D2;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 12px;
       margin-bottom: 12px;
     }
-    #modal-title { font-size: 19px; font-weight: 800; color: #1d1d1f; margin-bottom: 10px; line-height: 1.3; }
-    #modal-body { font-size: 15px; line-height: 1.6; color: #3a3a3c; margin-bottom: 22px; }
-    #modal-close {
-      background: #1d1d1f;
-      color: #fff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 15px;
+
+    #modal-title {
+      font-size: 18px;
       font-weight: 700;
+      color: #202124;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    #modal-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #3c4043;
+      margin-bottom: 20px;
+    }
+
+    #modal-close {
+      background: #1A73E8;
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
       width: 100%;
       cursor: pointer;
+    }
+
+    #modal-close:active {
+      background: #1765CC;
+    }
+
+    /* Leafletズームボタンの位置調整 */
+    .leaflet-top.leaflet-left {
+      top: auto;
+      left: auto;
+      bottom: calc(272px + env(safe-area-inset-bottom));
+      right: 14px;
+    }
+    .leaflet-control-zoom {
+      border: none !important;
+      box-shadow: 0 2px 6px rgba(60, 64, 67, 0.25) !important;
+      border-radius: 8px !important;
+      overflow: hidden;
+    }
+    .leaflet-control-zoom a {
+      color: #5f6368 !important;
+      border-bottom: 1px solid #f1f3f4 !important;
     }
   </style>
 </head>
 <body>
 
-  <div id="header">
-    <h1>🧭 旅ぽ</h1>
-    <select id="lang-select" onchange="changeLanguage()">
-      <option value="en">🇺🇸 English</option>
-      <option value="zh">🇨🇳 中文</option>
-      <option value="ko">🇰🇷 한국어</option>
-      <option value="ja">🇯🇵 日本語</option>
+  <!-- 上部フローティングバー -->
+  <div id="top-bar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+      </svg>
+      <span>旅ぽ</span>
+    </div>
+    <select id="lang-select" onchange="changeLanguage()" aria-label="Language">
+      <option value="ja">日本語</option>
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+      <option value="ko">한국어</option>
     </select>
   </div>
 
-  <!-- ルート案内バー -->
+  <!-- ナビゲーション中バー -->
   <div id="nav-banner">
-    <div>
+    <div class="nav-text-wrap">
       <div id="nav-info"></div>
       <div id="nav-sub"></div>
     </div>
@@ -257,12 +447,19 @@
 
   <div id="map"></div>
 
-  <!-- 下部パネル -->
+  <!-- 右下の現在地ボタン -->
+  <button id="fab-location" onclick="startTracking()" aria-label="Current location">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+    </svg>
+  </button>
+
+  <!-- 下部ボトムシート -->
   <div id="bottom-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
       <span class="sheet-title" id="sheet-title"></span>
-      <button class="gps-btn" id="gps-btn" onclick="startTracking()"></button>
+      <button class="gps-pill-btn" id="gps-btn" onclick="startTracking()"></button>
     </div>
     <div id="spots-list"></div>
   </div>
@@ -278,146 +475,143 @@
   </div>
 
   <script>
-    // =========================================================
-    // 1. UIテキスト＆多言語辞書（即時切り替え対応）
-    // =========================================================
     const UI_TEXT = {
       ja: {
-        sheetTitle: '📍 近くの観光スポット',
-        gpsIdle: '📡 現在地から探す',
+        sheetTitle: '近くの観光スポット',
+        gpsIdle: '現在地から検索',
         gpsLoading: '取得中...',
-        gpsTracking: '🟢 追跡中',
-        gpsFallback: '大阪で表示中',
-        emptyTitle: '「📡 現在地から探す」を押してください',
-        emptyDesc: '周囲1.5kmの観光地と混雑状況を見つけ、道中のマナーを案内します。',
-        searching: '🔍 近くの観光スポットを検索中...',
-        notFound: '近くに観光地が見つかりませんでした',
-        searchError: '検索に失敗しました。もう一度押してください。',
-        tagShrine: '⛩️ 神社・寺院',
-        tagTourism: '📸 観光スポット',
-        distFmt: (m, min) => `ここから約 ${m}m（徒歩${min}分）`,
-        goBtn: '🧭 ここへ行く（ナビ開始）',
-        navTo: (name) => `🚶‍♂️ ${name} へ案内中`,
+        gpsTracking: '追跡中',
+        gpsFallback: '大阪を表示中',
+        emptyTitle: '現在地から近くのスポットを探す',
+        emptyDesc: '周囲1.5kmの観光地と混雑状況を表示し、道中のマナーを案内します。',
+        searching: '周辺の観光スポットを検索中...',
+        notFound: '近くに観光地が見つかりませんでした。',
+        searchError: '検索に失敗しました。再度お試しください。',
+        tagShrine: '神社・寺院',
+        tagTourism: '観光スポット',
+        distFmt: (m, min) => `約 ${m}m / 徒歩 ${min}分`,
+        goBtn: '経路案内',
+        navTo: (name) => `${name} へ案内中`,
         navSub: (m, min) => min ? `残り ${m}m（約 ${min}分）` : `目的地まで残り ${m}m`,
-        navCalc: '残り距離を計算中',
+        navCalc: 'ルートを計算中...',
         navEnd: '終了',
-        here: '📍 現在地',
-        crowdLow: '🟢 空いている',
-        crowdMid: '🟡 やや混雑',
-        crowdHigh: '🔴 混雑',
-        modalWalkBadge: '🚶‍♂️ 道中のマナーガイド',
-        modalDestBadge: (name) => `📍 まもなく到着: ${name}`,
-        modalClose: 'わかりました',
-        alertNoGps: 'GPSが利用できません。テスト位置（大阪）で検索します。',
-        alertFallback: '現在地が取得できなかったため、大阪周辺の観光スポットを表示します。'
+        here: '現在地',
+        crowdLow: '空いています',
+        crowdMid: 'やや混雑',
+        crowdHigh: '混雑',
+        modalWalkBadge: '道中のマナーガイド',
+        modalDestBadge: (name) => `まもなく到着: ${name}`,
+        modalClose: '閉じる',
+        alertNoGps: '位置情報が利用できないため、大阪周辺を表示します。',
+        alertFallback: '現在地を取得できなかったため、大阪周辺を表示します。'
       },
       en: {
-        sheetTitle: '📍 Nearby Spots',
-        gpsIdle: '📡 Find Near Me',
+        sheetTitle: 'Nearby Spots',
+        gpsIdle: 'Find Near Me',
         gpsLoading: 'Locating...',
-        gpsTracking: '🟢 Tracking',
-        gpsFallback: 'Demo: Osaka',
-        emptyTitle: 'Tap "📡 Find Near Me"',
-        emptyDesc: 'Finds spots within 1.5km with crowd levels and guides local manners along the way.',
-        searching: '🔍 Searching nearby spots...',
+        gpsTracking: 'Tracking',
+        gpsFallback: 'Osaka Demo',
+        emptyTitle: 'Find spots near your location',
+        emptyDesc: 'Shows spots within 1.5km with crowd levels and local etiquette tips.',
+        searching: 'Searching nearby spots...',
         notFound: 'No tourist spots found nearby.',
         searchError: 'Search failed. Please try again.',
-        tagShrine: '⛩️ Shrine / Temple',
-        tagTourism: '📸 Tourist Spot',
-        distFmt: (m, min) => `Approx. ${m}m away (${min} min walk)`,
-        goBtn: '🧭 Go Here (Start Navi)',
-        navTo: (name) => `🚶‍♂️ Navigating to ${name}`,
-        navSub: (m, min) => min ? `${m}m left (approx. ${min} min)` : `${m}m to destination`,
+        tagShrine: 'Shrine / Temple',
+        tagTourism: 'Tourist Spot',
+        distFmt: (m, min) => `${m}m away / ${min} min walk`,
+        goBtn: 'Directions',
+        navTo: (name) => `To ${name}`,
+        navSub: (m, min) => min ? `${m}m left (${min} min)` : `${m}m to destination`,
         navCalc: 'Calculating route...',
         navEnd: 'End',
-        here: '📍 You are here',
-        crowdLow: '🟢 Not Crowded',
-        crowdMid: '🟡 Moderate',
-        crowdHigh: '🔴 Crowded',
-        modalWalkBadge: '🚶‍♂️ Walking Manner Tip',
-        modalDestBadge: (name) => `📍 Arriving soon: ${name}`,
-        modalClose: 'Got it!',
-        alertNoGps: 'GPS unavailable. Searching around Osaka as demo.',
+        here: 'Your location',
+        crowdLow: 'Not crowded',
+        crowdMid: 'Moderate',
+        crowdHigh: 'Crowded',
+        modalWalkBadge: 'Walking Etiquette',
+        modalDestBadge: (name) => `Arriving soon: ${name}`,
+        modalClose: 'Close',
+        alertNoGps: 'Location unavailable. Showing spots around Osaka.',
         alertFallback: 'Could not get location. Showing spots around Osaka.'
       },
       zh: {
-        sheetTitle: '📍 附近的观光景点',
-        gpsIdle: '📡 从当前位置搜索',
+        sheetTitle: '附近的景点',
+        gpsIdle: '从当前位置搜索',
         gpsLoading: '定位中...',
-        gpsTracking: '🟢 定位中',
-        gpsFallback: '演示: 大阪',
-        emptyTitle: '请点击「📡 从当前位置搜索」',
-        emptyDesc: '自动查找1.5公里内的景点及拥挤度，并在途中提示当地礼仪。',
-        searching: '🔍 正在搜索附近的景点...',
-        notFound: '附近未找到观光景点',
+        gpsTracking: '定位中',
+        gpsFallback: '大阪演示',
+        emptyTitle: '查找附近的观光景点',
+        emptyDesc: '显示1.5公里内的景点及拥挤度，并在途中提示当地礼仪。',
+        searching: '正在搜索附近景点...',
+        notFound: '附近未找到观光景点。',
         searchError: '搜索失败，请重试。',
-        tagShrine: '⛩️ 神社・寺庙',
-        tagTourism: '📸 观光景点',
-        distFmt: (m, min) => `距此约 ${m}米（步行${min}分钟）`,
-        goBtn: '🧭 去这里（开始导航）',
-        navTo: (name) => `🚶‍♂️ 正在前往 ${name}`,
+        tagShrine: '神社・寺庙',
+        tagTourism: '观光景点',
+        distFmt: (m, min) => `约 ${m}米 / 步行 ${min}分钟`,
+        goBtn: '路线导航',
+        navTo: (name) => `前往 ${name}`,
         navSub: (m, min) => min ? `剩余 ${m}米（约 ${min}分钟）` : `距目的地 ${m}米`,
-        navCalc: '正在计算距离...',
+        navCalc: '正在计算路线...',
         navEnd: '结束',
-        here: '📍 当前位置',
-        crowdLow: '🟢 人少舒适',
-        crowdMid: '🟡 略微拥挤',
-        crowdHigh: '🔴 非常拥挤',
-        modalWalkBadge: '🚶‍♂️ 步行礼仪指南',
-        modalDestBadge: (name) => `📍 即将到达: ${name}`,
-        modalClose: '知道了',
-        alertNoGps: '无法使用GPS，将以大阪作为测试位置搜索。',
-        alertFallback: '无法获取当前位置，将显示大阪周边的景点。'
+        here: '当前位置',
+        crowdLow: '较空',
+        crowdMid: '略微拥挤',
+        crowdHigh: '拥挤',
+        modalWalkBadge: '步行礼仪指南',
+        modalDestBadge: (name) => `即将到达: ${name}`,
+        modalClose: '关闭',
+        alertNoGps: '无法使用定位，将显示大阪周边景点。',
+        alertFallback: '无法获取当前位置，将显示大阪周边景点。'
       },
       ko: {
-        sheetTitle: '📍 주변 관광 명소',
-        gpsIdle: '📡 현재 위치에서 찾기',
-        gpsLoading: '위치 확인 중...',
-        gpsTracking: '🟢 추적 중',
-        gpsFallback: '테스트: 오사카',
-        emptyTitle: '「📡 현재 위치에서 찾기」를 눌러주세요',
-        emptyDesc: '주변 1.5km의 관광지와 혼잡도를 찾고 이동 중 에티켓을 안내합니다.',
-        searching: '🔍 주변 관광 명소를 검색 중...',
+        sheetTitle: '주변 관광 명소',
+        gpsIdle: '현재 위치 검색',
+        gpsLoading: '확인 중...',
+        gpsTracking: '추적 중',
+        gpsFallback: '오사카 표시',
+        emptyTitle: '주변 관광 명소 찾기',
+        emptyDesc: '반경 1.5km 내 명소와 혼잡도를 표시하고 이동 중 에티켓을 안내합니다.',
+        searching: '주변 명소를 검색 중...',
         notFound: '주변에 관광지를 찾을 수 없습니다.',
-        searchError: '검색에 실패했습니다. 다시 눌러주세요.',
-        tagShrine: '⛩️ 신사・사찰',
-        tagTourism: '📸 관광 명소',
-        distFmt: (m, min) => `여기에서 약 ${m}m (도보 ${min}분)`,
-        goBtn: '🧭 여기로 가기 (안내 시작)',
-        navTo: (name) => `🚶‍♂️ ${name} (으)로 안내 중`,
+        searchError: '검색에 실패했습니다. 다시 시도해 주세요.',
+        tagShrine: '신사・사찰',
+        tagTourism: '관광 명소',
+        distFmt: (m, min) => `약 ${m}m / 도보 ${min}분`,
+        goBtn: '길찾기',
+        navTo: (name) => `${name} 안내 중`,
         navSub: (m, min) => min ? `${m}m 남음 (약 ${min}분)` : `목적지까지 ${m}m`,
-        navCalc: '남은 거리 계산 중...',
+        navCalc: '경로 계산 중...',
         navEnd: '종료',
-        here: '📍 현재 위치',
-        crowdLow: '🟢 여유로움',
-        crowdMid: '🟡 보통 혼잡',
-        crowdHigh: '🔴 혼잡함',
-        modalWalkBadge: '🚶‍♂️ 이동 중 에티켓 가이드',
-        modalDestBadge: (name) => `📍 곧 도착: ${name}`,
-        modalClose: '알겠습니다',
-        alertNoGps: 'GPS를 사용할 수 없습니다. 오사카를 테스트 위치로 검색합니다.',
-        alertFallback: '현재 위치를 가져올 수 없어 오사카 주변 명소를 표시합니다.'
+        here: '현재 위치',
+        crowdLow: '여유로움',
+        crowdMid: '보통',
+        crowdHigh: '혼잡',
+        modalWalkBadge: '이동 중 에티켓',
+        modalDestBadge: (name) => `곧 도착: ${name}`,
+        modalClose: '닫기',
+        alertNoGps: '위치 정보를 사용할 수 없어 오사카 주변을 표시합니다.',
+        alertFallback: '현재 위치를 가져올 수 없어 오사카 주변을 표시합니다.'
       }
     };
 
     const MANNER_RULES = {
       shrine_temple: {
-        en: { title: '⛩️ Shrine & Temple Etiquette', body: 'Bow slightly before passing through the Torii gate. Walk on the sides of the path, as the center is for the gods. Keep quiet and check photo rules.' },
-        zh: { title: '⛩️ 神社与寺庙参拜礼仪', body: '穿过鸟居前请轻轻鞠躬。请走在参道两侧（正中间是神明走的路）。请保持安静并确认是否允许拍照。' },
-        ko: { title: '⛩️ 신사 및 사찰 참배 예절', body: '토리이를 지나기 전에 가볍게 목례하세요. 길의 중앙은 신이 다니는 길이므로 가장자리로 걸어주세요.' },
-        ja: { title: '⛩️ 神社・お寺の参拝マナー', body: '鳥居をくぐる前に一礼し、参道の中央（正中）を避けて端を歩きましょう。境内では静かに過ごし、撮影禁止表示にご注意ください。' }
+        en: { title: 'Shrine & Temple Etiquette', body: 'Bow slightly before passing through the Torii gate. Walk on the sides of the path, as the center is for the gods. Keep quiet and check photo rules.' },
+        zh: { title: '神社与寺庙参拜礼仪', body: '穿过鸟居前请轻轻鞠躬。请走在参道两侧，正中间是神明走的路。请保持安静并确认是否允许拍照。' },
+        ko: { title: '신사 및 사찰 참배 예절', body: '토리이를 지나기 전에 가볍게 목례하세요. 길의 중앙은 신이 다니는 길이므로 가장자리로 걸어주세요.' },
+        ja: { title: '神社・お寺の参拝マナー', body: '鳥居をくぐる前に一礼し、参道の中央（正中）を避けて端を歩きましょう。境内では静かに過ごし、撮影禁止表示にご注意ください。' }
       },
       street_walk: {
-        en: { title: '🚶‍♂️ Walking & Street Etiquette', body: 'In Japan, eating while walking and street smoking are frowned upon. Please finish food near the shop and use designated smoking areas.' },
-        zh: { title: '🚶‍♂️ 步行与街头礼仪', body: '在日本，边走边吃和街头吸烟是不礼貌的行为。请在店门口吃完再走，并前往指定吸烟区。' },
-        ko: { title: '🚶‍♂️ 보행 및 길거리 에티켓', body: '일본에서는 걸으면서 음식을 먹거나 길거리 흡연을 삼가야 합니다. 지정된 장소에서 취식 및 흡연을 해주세요.' },
-        ja: { title: '🚶‍♂️ 道中の歩き方・マナー', body: '日本の観光地では「食べ歩き」や「路上喫煙」が禁止されているエリアが多くあります。ゴミは持ち帰るか所定のゴミ箱へ捨てましょう。' }
+        en: { title: 'Walking & Street Etiquette', body: 'In Japan, eating while walking and street smoking are discouraged. Please finish food near the shop and use designated smoking areas.' },
+        zh: { title: '步行与街头礼仪', body: '在日本，边走边吃和街头吸烟是不礼貌的行为。请在店门口吃完再走，并前往指定吸烟区。' },
+        ko: { title: '보행 및 길거리 에티켓', body: '일본에서는 걸으면서 음식을 먹거나 길거리 흡연을 삼가야 합니다. 지정된 장소에서 취식 및 흡연을 해주세요.' },
+        ja: { title: '道中の歩き方・マナー', body: '日本の観光地では食べ歩きや路上喫煙が禁止されているエリアが多くあります。ゴミは持ち帰るか所定のゴミ箱へ捨てましょう。' }
       },
       tourism: {
-        en: { title: '📸 Sightseeing & Photo Etiquette', body: 'Please do not enter private property or block narrow streets for photos. Always ask permission before taking pictures of locals.' },
-        zh: { title: '📸 观光与拍照礼仪', body: '拍照时请勿进入私人领地或堵塞狭窄街道。拍摄当地人前请务必征得同意。' },
-        ko: { title: '📸 관광 및 사진 촬영 에티켓', body: '사진 촬영을 위해 사유지에 들어가거나 좁은 길을 막지 마세요. 현지인을 촬영할 때는 반드시 허락을 구하세요.' },
-        ja: { title: '📸 観光地での撮影マナー', body: '写真撮影のために私有地へ立ち入ったり、道路を塞いだりしないようご注意ください。' }
+        en: { title: 'Sightseeing & Photo Etiquette', body: 'Please do not enter private property or block narrow streets for photos. Always ask permission before taking pictures of locals.' },
+        zh: { title: '观光与拍照礼仪', body: '拍照时请勿进入私人领地或堵塞狭窄街道。拍摄当地人前请务必征得同意。' },
+        ko: { title: '관광 및 사진 촬영 에티켓', body: '사진 촬영을 위해 사유지에 들어가거나 좁은 길을 막지 마세요. 현지인을 촬영할 때는 반드시 허락을 구하세요.' },
+        ja: { title: '観光地での撮影マナー', body: '写真撮影のために私有地へ立ち入ったり、道路を塞いだりしないようご注意ください。' }
       }
     };
 
@@ -427,8 +621,9 @@
 
     let userLat = 34.6687;
     let userLng = 135.5013;
+
     const map = L.map('map', { zoomControl: false }).setView([userLat, userLng], 15);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'topleft' }).addTo(map);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap'
     }).addTo(map);
@@ -441,46 +636,37 @@
     let hasShownDestManner = false;
     let spotMarkers = [];
     let currentSpots = [];
-    let gpsState = 'idle'; // idle | loading | tracking | fallback
-    let activeModalType = null; // 'walk' | 'dest' | null
+    let gpsState = 'idle';
+    let activeModalType = null;
     let lastRouteMins = null;
 
-    // 現在の曜日・時間帯＋スポットIDから混雑度（推定）を算出
     function getCrowdLevel(spot) {
       const now = new Date();
       const hour = now.getHours();
-      const day = now.getDay(); // 0:日, 6:土
+      const day = now.getDay();
       const isWeekend = (day === 0 || day === 6);
 
-      // 観光のピーク時間スコア
       let score = 0;
       if (hour >= 11 && hour <= 16) score += 2;
       else if (hour >= 9 && hour <= 18) score += 1;
       if (isWeekend) score += 1;
 
-      // スポットごとのバラつき（同じ時間帯でも混みやすい場所・空いている場所を演出）
       const hash = Math.abs(spot.id) % 3;
       if (hash === 0) score += 1;
       if (hash === 2) score -= 1;
 
-      if (score >= 3) return { level: 'high', cls: 'crowd-high', textKey: 'crowdHigh' };
-      if (score >= 1) return { level: 'mid', cls: 'crowd-mid', textKey: 'crowdMid' };
-      return { level: 'low', cls: 'crowd-low', textKey: 'crowdLow' };
+      if (score >= 3) return { cls: 'crowd-high', textKey: 'crowdHigh' };
+      if (score >= 1) return { cls: 'crowd-mid', textKey: 'crowdMid' };
+      return { cls: 'crowd-low', textKey: 'crowdLow' };
     }
 
-    // 言語を切り替えた瞬間に画面全体を再描画
     function changeLanguage() {
       currentLang = document.getElementById('lang-select').value;
       applyUITranslations();
-      if (currentSpots.length > 0) {
-        renderSpots();
-      }
-      if (userMarker) {
-        userMarker.bindPopup(UI_TEXT[currentLang].here);
-      }
+      if (currentSpots.length > 0) renderSpots();
+      if (userMarker) userMarker.bindPopup(UI_TEXT[currentLang].here);
       if (activeDestination) {
-        const destName = getSpotName(activeDestination);
-        document.getElementById('nav-info').textContent = UI_TEXT[currentLang].navTo(destName);
+        document.getElementById('nav-info').textContent = UI_TEXT[currentLang].navTo(getSpotName(activeDestination));
         const dist = Math.round(getDistance(userLat, userLng, activeDestination.lat, activeDestination.lng));
         document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(dist, lastRouteMins);
       }
@@ -512,7 +698,7 @@
 
       if (currentSpots.length === 0) {
         document.getElementById('spots-list').innerHTML = `
-          <div class="spot-card" style="min-width: 100%; max-width: 100%; text-align: center;">
+          <div class="spot-card empty-card">
             <div class="spot-name">${t.emptyTitle}</div>
             <div class="spot-dist" style="margin-bottom:0;">${t.emptyDesc}</div>
           </div>
@@ -520,12 +706,8 @@
       }
     }
 
-    // 初期描画
     applyUITranslations();
 
-    // =========================================================
-    // 2. GPS追跡開始＆近くの観光スポットを自動検索
-    // =========================================================
     function startTracking() {
       gpsState = 'loading';
       applyUITranslations();
@@ -544,13 +726,14 @@
           userLng = pos.coords.longitude;
           gpsState = 'tracking';
           document.getElementById('gps-btn').classList.add('tracking');
+          document.getElementById('fab-location').classList.add('tracking');
           applyUITranslations();
           updateUserMarker(userLat, userLng);
           map.setView([userLat, userLng], 15);
           fetchNearbySpots(userLat, userLng);
           startContinuousWatch();
         },
-        (err) => {
+        () => {
           gpsState = 'fallback';
           applyUITranslations();
           alert(UI_TEXT[currentLang].alertFallback);
@@ -564,7 +747,7 @@
     function updateUserMarker(lat, lng) {
       if (!userMarker) {
         userMarker = L.circleMarker([lat, lng], {
-          radius: 9, fillColor: '#007AFF', color: '#fff', weight: 3, fillOpacity: 1
+          radius: 8, fillColor: '#1A73E8', color: '#ffffff', weight: 3, fillOpacity: 1
         }).addTo(map).bindPopup(UI_TEXT[currentLang].here);
       } else {
         userMarker.setLatLng([lat, lng]);
@@ -574,7 +757,7 @@
     async function fetchNearbySpots(lat, lng) {
       const t = UI_TEXT[currentLang];
       const listEl = document.getElementById('spots-list');
-      listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${t.searching}</div></div>`;
+      listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.searching}</div></div>`;
 
       const query = `
         [out:json][timeout:10];
@@ -614,9 +797,8 @@
           .sort((a, b) => a.dist - b.dist);
 
         renderSpots();
-
       } catch (e) {
-        listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${UI_TEXT[currentLang].searchError}</div></div>`;
+        listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${UI_TEXT[currentLang].searchError}</div></div>`;
       }
     }
 
@@ -628,7 +810,7 @@
       spotMarkers = [];
 
       if (currentSpots.length === 0) {
-        listEl.innerHTML = `<div class="spot-card" style="min-width:100%; max-width:100%; text-align:center;"><div class="spot-name">${t.notFound}</div></div>`;
+        listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.notFound}</div></div>`;
         return;
       }
 
@@ -651,12 +833,17 @@
           <div>
             <div class="card-top-row">
               <span class="spot-tag">${tagLabel}</span>
-              <span class="crowd-badge ${crowd.cls}">${crowdLabel}</span>
+              <span class="crowd-badge ${crowd.cls}">
+                <span class="crowd-dot"></span>${crowdLabel}
+              </span>
             </div>
             <div class="spot-name">${name}</div>
             <div class="spot-dist">${t.distFmt(spot.dist, mins)}</div>
           </div>
           <button class="go-btn" onclick="startNavigation(${idx})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
+            </svg>
             ${t.goBtn}
           </button>
         `;
@@ -664,9 +851,6 @@
       });
     }
 
-    // =========================================================
-    // 3. ルート案内＆道中マナー発動
-    // =========================================================
     async function startNavigation(spotIdx) {
       const spot = currentSpots[spotIdx];
       if (!spot) return;
@@ -677,6 +861,7 @@
       lastRouteMins = null;
 
       const t = UI_TEXT[currentLang];
+      document.getElementById('top-bar').style.display = 'none';
       document.getElementById('nav-banner').style.display = 'flex';
       document.getElementById('nav-info').textContent = t.navTo(getSpotName(spot));
       document.getElementById('nav-sub').textContent = t.navCalc;
@@ -690,8 +875,8 @@
           const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
 
           if (routeLine) map.removeLayer(routeLine);
-          routeLine = L.polyline(coords, { color: '#007AFF', weight: 6, opacity: 0.85 }).addTo(map);
-          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 140], paddingBottomRight: [40, 220] });
+          routeLine = L.polyline(coords, { color: '#1A73E8', weight: 6, opacity: 0.9 }).addTo(map);
+          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 220] });
 
           const distM = Math.round(route.distance);
           lastRouteMins = Math.max(1, Math.round(route.duration / 60));
@@ -714,6 +899,7 @@
       activeDestination = null;
       lastRouteMins = null;
       document.getElementById('nav-banner').style.display = 'none';
+      document.getElementById('top-bar').style.display = 'flex';
       if (routeLine) {
         map.removeLayer(routeLine);
         routeLine = null;
@@ -745,8 +931,8 @@
       const R = 6371000;
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2)**2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function updateModalContent(msg, badgeText) {
