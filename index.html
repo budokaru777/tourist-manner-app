@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>旅ぽ</title>
 
-  <!-- PWA対応（ホーム画面に追加したときにフルスクリーン起動） -->
+  <!-- PWA対応 -->
   <meta name="theme-color" content="#137333" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
       z-index: 1;
     }
 
-    /* 上部フローティングヘッダー */
+    /* 上部フローティングバー（Googleマップ風検索入力欄） */
     #top-bar {
       position: fixed;
       top: calc(12px + env(safe-area-inset-top));
@@ -60,37 +60,68 @@
       box-shadow: 0 2px 8px rgba(19, 115, 51, 0.14);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 8px 0 14px;
+      padding: 0 8px 0 12px;
       z-index: 1000;
       gap: 6px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #0d5224;
-      flex-shrink: 0;
     }
 
     .brand-icon {
       width: 19px;
       height: 19px;
       color: #1E8E3E;
+      flex-shrink: 0;
     }
+
+    #search-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    #search-input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #16241a;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      padding: 0 4px;
+    }
+    #search-input::placeholder {
+      color: #55735e;
+      font-size: 13px;
+    }
+
+    .search-submit-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #1E8E3E;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .search-submit-btn:active { background: #137333; }
 
     .top-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid #b7d7c0;
       background: #e6f4ea;
@@ -101,7 +132,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
     .icon-btn.muted {
       background: #f1f3f4;
       border-color: #dadce0;
@@ -109,13 +139,13 @@
     }
 
     #lang-select {
-      height: 32px;
-      padding: 0 8px;
-      border-radius: 16px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 15px;
       border: 1px solid #b7d7c0;
       background: #e6f4ea;
       color: #0d5224;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
@@ -158,7 +188,7 @@
     #fab-location {
       position: fixed;
       right: 14px;
-      bottom: calc(296px + env(safe-area-inset-bottom));
+      bottom: calc(338px + env(safe-area-inset-bottom));
       width: 46px;
       height: 46px;
       border-radius: 50%;
@@ -231,7 +261,6 @@
       border-color: #1E8E3E;
     }
 
-    /* カテゴリチップ & 並び替えバー */
     .chip-row {
       display: flex;
       gap: 6px;
@@ -290,8 +319,8 @@
     #spots-list::-webkit-scrollbar { display: none; }
 
     .spot-card {
-      min-width: 78vw;
-      max-width: 280px;
+      min-width: 82vw;
+      max-width: 300px;
       background: #e9f4ec;
       border: 1px solid #c3dfc9;
       border-radius: 14px;
@@ -307,7 +336,7 @@
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .card-text-col { flex: 1; min-width: 0; }
     .spot-thumb {
@@ -360,10 +389,31 @@
       font-size: 14px;
       font-weight: 700;
       color: #16241a;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       line-height: 1.3;
     }
     .spot-dist { font-size: 12px; color: #3f5e48; }
+
+    /* カード内に自動表示する周辺情報（Wikipedia概要） */
+    .spot-summary {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #2b4533;
+      background: #f4faf6;
+      border: 1px solid #d5e8da;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
 
     .go-btn {
       background: #1E8E3E;
@@ -373,7 +423,7 @@
       border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
-      width: 100%;
+      flex: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -381,6 +431,20 @@
       gap: 6px;
     }
     .go-btn:active { background: #137333; }
+
+    .card-speak-btn {
+      background: #d7eedc;
+      color: #0d5224;
+      border: 1px solid #b7d7c0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .empty-card {
       min-width: 100%;
@@ -538,11 +602,10 @@
       color: #2f5e3d;
     }
 
-    /* ズームボタンの位置・色 */
     .leaflet-top.leaflet-left {
       top: auto;
       left: auto;
-      bottom: calc(352px + env(safe-area-inset-bottom));
+      bottom: calc(394px + env(safe-area-inset-bottom));
       right: 14px;
     }
     .leaflet-control-zoom {
@@ -560,35 +623,38 @@
 </head>
 <body>
 
-  <!-- 上部フローティングバー -->
+  <!-- 上部フローティング検索バー -->
   <div id="top-bar">
-    <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-      </svg>
-      <span>旅ぽ</span>
-    </div>
+    <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+    </svg>
+    <form id="search-form" onsubmit="searchDestination(event)">
+      <input id="search-input" type="search" autocomplete="off" />
+      <button type="submit" class="search-submit-btn" aria-label="Search destination">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+      </button>
+    </form>
     <div class="top-controls">
-      <!-- お店で見せるフレーズカードボタン -->
       <button id="phrase-btn" class="icon-btn" onclick="openPhraseModal()" aria-label="Show phrase card">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
         </svg>
       </button>
-      <!-- 音声ガイドON/OFFボタン -->
       <button id="voice-toggle" class="icon-btn" onclick="toggleVoice()" aria-label="Toggle voice guide">
-        <svg id="voice-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <svg id="voice-icon-on" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
           <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
         </svg>
-        <svg id="voice-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+        <svg id="voice-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
           <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
         </svg>
       </button>
       <select id="lang-select" onchange="changeLanguage()" aria-label="Language">
-        <option value="ja">日本語</option>
-        <option value="en">English</option>
-        <option value="zh">中文</option>
-        <option value="ko">한국어</option>
+        <option value="ja">JP</option>
+        <option value="en">EN</option>
+        <option value="zh">CN</option>
+        <option value="ko">KR</option>
       </select>
     </div>
   </div>
@@ -618,14 +684,12 @@
       <span class="sheet-title" id="sheet-title"></span>
       <button class="gps-pill-btn" id="gps-btn" onclick="startTracking()"></button>
     </div>
-    <!-- カテゴリ切り替え -->
     <div id="category-chips" class="chip-row">
       <button class="cat-chip active" data-cat="tourism" onclick="selectCategory('tourism')"></button>
       <button class="cat-chip" data-cat="toilets" onclick="selectCategory('toilets')"></button>
       <button class="cat-chip" data-cat="waste" onclick="selectCategory('waste')"></button>
       <button class="cat-chip" data-cat="smoking" onclick="selectCategory('smoking')"></button>
     </div>
-    <!-- 並び替え・絞り込み -->
     <div id="sort-chips" class="chip-row">
       <button class="sort-chip active" data-sort="distance" onclick="selectSort('distance')"></button>
       <button class="sort-chip" data-sort="crowd" onclick="selectSort('crowd')"></button>
@@ -634,7 +698,7 @@
     <div id="spots-list"></div>
   </div>
 
-  <!-- マナー案内・トリビアモーダル -->
+  <!-- マナー案内モーダル -->
   <div id="modal-overlay" class="modal-overlay">
     <div class="modal-box">
       <div id="modal-badge" class="modal-badge"></div>
@@ -667,7 +731,6 @@
   </div>
 
   <script>
-    // PWAインラインマニフェスト登録
     (function setupManifest() {
       const manifest = {
         name: '旅ぽ - Walk & Manner Navi',
@@ -691,15 +754,12 @@
       document.head.appendChild(link);
     })();
 
-    const SPEECH_LANG_MAP = {
-      ja: 'ja-JP',
-      en: 'en-US',
-      zh: 'zh-CN',
-      ko: 'ko-KR'
-    };
+    const SPEECH_LANG_MAP = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
 
     const UI_TEXT = {
       ja: {
+        searchPlaceholder: '行きたい場所を入力',
+        searchNotFound: '場所が見つかりませんでした。別の名前で試してください。',
         sheetTitle: '周辺のスポット',
         gpsIdle: '現在地から検索',
         gpsLoading: '取得中...',
@@ -712,13 +772,14 @@
         sortDistance: '近い順',
         sortCrowd: '空いている順',
         sortWalk10: '徒歩10分以内',
-        emptyTitle: '現在地から近くのスポットを探す',
-        emptyDesc: '地図をタップすると、その周辺の建物や名所の概要を自動で調べられます。',
+        emptyTitle: '現在地から探すか、上で場所を入力',
+        emptyDesc: '周辺の観光地を検索すると、カードの中に各スポットの写真と概要が自動で表示されます。',
         searching: '周辺のスポットを検索中...',
         notFound: '該当するスポットが見つかりませんでした。',
         searchError: '検索に失敗しました。再度お試しください。',
         tagShrine: '神社・寺院',
         tagTourism: '観光スポット',
+        tagSearch: '検索結果',
         tagToilets: '公衆トイレ',
         tagWaste: 'ゴミ箱',
         tagSmoking: '指定喫煙所',
@@ -734,9 +795,6 @@
         crowdHigh: '混雑',
         modalWalkBadge: '道中のマナーガイド',
         modalDestBadge: (name) => `まもなく到着: ${name}`,
-        modalTriviaBadge: '周辺スポット情報',
-        modalTriviaLoading: '周辺の情報を調べています...',
-        modalTriviaEmpty: 'この地点の近くに詳細情報が見つかりませんでした。',
         modalSpeak: '音声',
         modalClose: '閉じる',
         phraseBadge: 'お店で見せるカード',
@@ -747,6 +805,8 @@
         alertFallback: '現在地を取得できなかったため、大阪周辺を表示します。'
       },
       en: {
+        searchPlaceholder: 'Search a destination',
+        searchNotFound: 'Place not found. Try another keyword.',
         sheetTitle: 'Nearby Spots',
         gpsIdle: 'Find Near Me',
         gpsLoading: 'Locating...',
@@ -759,13 +819,14 @@
         sortDistance: 'Nearest',
         sortCrowd: 'Less Crowded',
         sortWalk10: 'Under 10 min',
-        emptyTitle: 'Find spots near your location',
-        emptyDesc: 'Tap anywhere on the map to check info about nearby buildings and landmarks.',
+        emptyTitle: 'Search above or find near me',
+        emptyDesc: 'Cards automatically show photos and summaries for nearby sightseeing spots.',
         searching: 'Searching nearby...',
         notFound: 'No matching spots found nearby.',
         searchError: 'Search failed. Please try again.',
         tagShrine: 'Shrine / Temple',
         tagTourism: 'Tourist Spot',
+        tagSearch: 'Search Result',
         tagToilets: 'Restroom',
         tagWaste: 'Trash Bin',
         tagSmoking: 'Smoking Area',
@@ -781,9 +842,6 @@
         crowdHigh: 'Crowded',
         modalWalkBadge: 'Walking Etiquette',
         modalDestBadge: (name) => `Arriving soon: ${name}`,
-        modalTriviaBadge: 'Place Info',
-        modalTriviaLoading: 'Looking up this area...',
-        modalTriviaEmpty: 'No detailed information found at this point.',
         modalSpeak: 'Listen',
         modalClose: 'Close',
         phraseBadge: 'Show to Staff',
@@ -794,6 +852,8 @@
         alertFallback: 'Could not get location. Showing spots around Osaka.'
       },
       zh: {
+        searchPlaceholder: '输入目的地搜索',
+        searchNotFound: '未找到该地点，请尝试其他关键词。',
         sheetTitle: '附近地点',
         gpsIdle: '从当前位置搜索',
         gpsLoading: '定位中...',
@@ -806,13 +866,14 @@
         sortDistance: '按距离',
         sortCrowd: '人少优先',
         sortWalk10: '步行10分钟内',
-        emptyTitle: '查找附近的地点',
-        emptyDesc: '点击地图任意位置可查看周边建筑或景点的简介。',
+        emptyTitle: '在上方输入目的地或搜索附近',
+        emptyDesc: '搜索附近景点时，卡片会自动显示照片和简介。',
         searching: '正在搜索附近...',
         notFound: '附近未找到符合条件的地点。',
         searchError: '搜索失败，请重试。',
         tagShrine: '神社・寺庙',
         tagTourism: '观光景点',
+        tagSearch: '搜索结果',
         tagToilets: '洗手间',
         tagWaste: '垃圾桶',
         tagSmoking: '指定吸烟区',
@@ -828,9 +889,6 @@
         crowdHigh: '拥挤',
         modalWalkBadge: '步行礼仪指南',
         modalDestBadge: (name) => `即将到达: ${name}`,
-        modalTriviaBadge: '周边简介',
-        modalTriviaLoading: '正在查询该地点信息...',
-        modalTriviaEmpty: '未找到该地点附近的详细信息。',
         modalSpeak: '朗读',
         modalClose: '关闭',
         phraseBadge: '展示给店员',
@@ -841,6 +899,8 @@
         alertFallback: '无法获取当前位置，将显示大阪周边。'
       },
       ko: {
+        searchPlaceholder: '목적지 입력',
+        searchNotFound: '장소를 찾을 수 없습니다. 다른 검색어를 입력해 주세요.',
         sheetTitle: '주변 장소',
         gpsIdle: '현재 위치 검색',
         gpsLoading: '확인 중...',
@@ -853,13 +913,14 @@
         sortDistance: '가까운 순',
         sortCrowd: '여유로운 순',
         sortWalk10: '도보 10분 이내',
-        emptyTitle: '주변 장소 찾기',
-        emptyDesc: '지도의 원하는 위치를 탭하면 주변 건물이나 명소 정보를 확인할 수 있습니다.',
+        emptyTitle: '위에서 목적지 입력 또는 주변 검색',
+        emptyDesc: '주변 관광지를 검색하면 카드에 사진과 요약 정보가 자동으로 표시됩니다.',
         searching: '주변 장소를 검색 중...',
         notFound: '주변에 해당 장소가 없습니다.',
         searchError: '검색에 실패했습니다. 다시 시도해 주세요.',
         tagShrine: '신사・사찰',
         tagTourism: '관광 명소',
+        tagSearch: '검색 결과',
         tagToilets: '공중화장실',
         tagWaste: '쓰레기통',
         tagSmoking: '지정 흡연구역',
@@ -875,9 +936,6 @@
         crowdHigh: '혼잡',
         modalWalkBadge: '이동 중 에티켓',
         modalDestBadge: (name) => `곧 도착: ${name}`,
-        modalTriviaBadge: '주변 장소 정보',
-        modalTriviaLoading: '이 위치의 정보를 찾고 있습니다...',
-        modalTriviaEmpty: '이 위치 근처의 상세 정보를 찾을 수 없습니다.',
         modalSpeak: '음성',
         modalClose: '닫기',
         phraseBadge: '직원에게 보여주기',
@@ -996,43 +1054,58 @@
     let lastRouteMins = null;
     let voiceEnabled = true;
 
-    // 地図の任意の場所をタップすると周辺トリビアを取得
-    map.on('click', (e) => {
-      lookupMapTrivia(e.latlng.lat, e.latlng.lng);
-    });
+    // 自由入力で場所を検索して直接向かう機能（Nominatim無料API）
+    async function searchDestination(event) {
+      event.preventDefault();
+      const input = document.getElementById('search-input');
+      const query = input.value.trim();
+      if (!query) return;
 
-    async function lookupMapTrivia(lat, lng) {
+      input.blur();
       const t = UI_TEXT[currentLang];
-      showInfoModal(t.modalTriviaBadge, t.modalTriviaLoading, '', '');
+      const listEl = document.getElementById('spots-list');
+      listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.searching}</div></div>`;
 
-      const query = `[out:json][timeout:6];(node["name"](around:80,${lat},${lng});way["name"](around:80,${lat},${lng}););out center 1;`;
       try {
-        const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: query });
-        const data = await res.json();
-        const el = data.elements && data.elements[0];
-        if (!el || !el.tags || !el.tags.name) {
-          showInfoModal(t.modalTriviaBadge, t.modalTriviaEmpty, '', '');
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=${currentLang}&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url);
+        const results = await res.json();
+
+        if (!results || results.length === 0) {
+          listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.searchNotFound}</div></div>`;
           return;
         }
-        const name = currentLang === 'ja' ? el.tags.name : (el.tags['name:en'] || el.tags.name);
-        let summaryText = '';
-        try {
-          const wikiLang = currentLang === 'ja' ? 'ja' : 'en';
-          const wikiTitle = currentLang === 'ja' ? el.tags.name : (el.tags['name:en'] || el.tags.name);
-          const wRes = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`);
-          if (wRes.ok) {
-            const wData = await wRes.json();
-            if (wData.extract) summaryText = wData.extract;
-          }
-        } catch (e) {}
 
-        if (!summaryText) {
-          summaryText = el.tags.description || name;
-        }
-        showInfoModal(t.modalTriviaBadge, name, summaryText, '');
-        speakText(`${name}. ${summaryText.slice(0, 140)}`);
+        currentCategory = 'tourism';
+        currentSpots = results.map((item, idx) => {
+          const sLat = parseFloat(item.lat);
+          const sLng = parseFloat(item.lon);
+          const shortName = item.display_name.split(',')[0];
+          const dist = Math.round(getDistance(userLat, userLng, sLat, sLng));
+          return {
+            id: 900000000 + idx,
+            category: 'tourism',
+            isCustomSearch: true,
+            nameJa: shortName,
+            nameEn: shortName,
+            lat: sLat,
+            lng: sLng,
+            dist,
+            type: 'tourism',
+            crowd: null,
+            thumb: null,
+            summary: item.display_name
+          };
+        });
+
+        updateUserMarker(userLat, userLng);
+        renderSpots();
+        loadWikipediaDetails();
+
+        const first = currentSpots[0];
+        map.setView([first.lat, first.lng], 15);
       } catch (e) {
-        showInfoModal(t.modalTriviaBadge, t.modalTriviaEmpty, '', '');
+        listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${t.searchError}</div></div>`;
       }
     }
 
@@ -1061,6 +1134,14 @@
       utter.lang = forceLang || SPEECH_LANG_MAP[currentLang] || 'en-US';
       utter.rate = 0.98;
       window.speechSynthesis.speak(utter);
+    }
+
+    function speakSpotCard(spotId) {
+      const spot = currentSpots.find(s => s.id === spotId);
+      if (!spot) return;
+      const name = getSpotName(spot);
+      const text = spot.summary ? `${name}. ${spot.summary}` : name;
+      speakText(text, SPEECH_LANG_MAP[currentLang] || 'en-US');
     }
 
     function speakCurrentModal() {
@@ -1093,7 +1174,7 @@
     }
 
     function getCrowdLevel(spot) {
-      if (spot.category !== 'tourism') return null;
+      if (spot.category !== 'tourism' || spot.isCustomSearch) return null;
       const now = new Date();
       const hour = now.getHours();
       const day = now.getDay();
@@ -1113,7 +1194,10 @@
     function changeLanguage() {
       currentLang = document.getElementById('lang-select').value;
       applyUITranslations();
-      if (currentSpots.length > 0) renderSpots();
+      if (currentSpots.length > 0) {
+        renderSpots();
+        if (currentCategory === 'tourism') loadWikipediaDetails();
+      }
       if (userMarker) userMarker.bindPopup(UI_TEXT[currentLang].here);
       if (activeDestination) {
         document.getElementById('nav-info').textContent = UI_TEXT[currentLang].navTo(getSpotName(activeDestination));
@@ -1132,6 +1216,7 @@
 
     function applyUITranslations() {
       const t = UI_TEXT[currentLang];
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
       document.getElementById('sheet-title').textContent = t.sheetTitle;
       document.getElementById('nav-cancel').textContent = t.navEnd;
       document.getElementById('modal-close').textContent = t.modalClose;
@@ -1268,31 +1353,39 @@
             const spotObj = {
               id: el.id,
               category,
+              isCustomSearch: false,
               nameJa: tags.name || '',
               nameEn: tags['name:en'] || tags.name || '',
               lat: sLat,
               lng: sLng,
               dist,
               type: isShrine ? 'shrine_temple' : 'tourism',
-              thumb: null
+              thumb: null,
+              summary: ''
             };
             spotObj.crowd = getCrowdLevel(spotObj);
             return spotObj;
           });
 
         renderSpots();
-        if (category === 'tourism') loadWikipediaThumbs();
+        if (category === 'tourism') loadWikipediaDetails();
       } catch (e) {
         listEl.innerHTML = `<div class="spot-card empty-card"><div class="spot-name">${UI_TEXT[currentLang].searchError}</div></div>`;
       }
     }
 
-    async function loadWikipediaThumbs() {
-      const targets = currentSpots.slice(0, 6);
+    // 検索時にカード内へ「写真」と「周辺情報（概要）」を自動取得
+    async function loadWikipediaDetails() {
+      const wikiLang = currentLang === 'ja' ? 'ja' : (currentLang === 'zh' ? 'zh' : (currentLang === 'ko' ? 'ko' : 'en'));
+      const targets = currentSpots.slice(0, 8);
       for (const spot of targets) {
-        if (!spot.nameJa) continue;
+        const title = wikiLang === 'ja' ? spot.nameJa : (spot.nameEn || spot.nameJa);
+        if (!title) continue;
         try {
-          const res = await fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spot.nameJa)}`);
+          let res = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+          if (!res.ok && wikiLang !== 'ja' && spot.nameJa) {
+            res = await fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spot.nameJa)}`);
+          }
           if (!res.ok) continue;
           const info = await res.json();
           if (info.thumbnail && info.thumbnail.source) {
@@ -1303,15 +1396,21 @@
               imgEl.style.display = 'block';
             }
           }
+          if (info.extract) {
+            spot.summary = info.extract;
+            const sumEl = document.getElementById(`sum-${spot.id}`);
+            if (sumEl) {
+              sumEl.textContent = spot.summary;
+              sumEl.style.display = '-webkit-box';
+            }
+          }
         } catch (e) {}
       }
     }
 
     function getFilteredSortedSpots() {
       let list = [...currentSpots];
-      if (currentSort === 'walk10') {
-        list = list.filter(s => s.dist <= 800);
-      }
+      if (currentSort === 'walk10') list = list.filter(s => s.dist <= 800);
       if (currentSort === 'crowd' && currentCategory === 'tourism') {
         list.sort((a, b) => (a.crowd ? a.crowd.score : 9) - (b.crowd ? b.crowd.score : 9) || a.dist - b.dist);
       } else {
@@ -1345,7 +1444,8 @@
         const card = document.createElement('div');
         card.className = 'spot-card';
         let tagLabel = t.tagTourism;
-        if (spot.category === 'toilets') tagLabel = t.tagToilets;
+        if (spot.isCustomSearch) tagLabel = t.tagSearch;
+        else if (spot.category === 'toilets') tagLabel = t.tagToilets;
         else if (spot.category === 'waste') tagLabel = t.tagWaste;
         else if (spot.category === 'smoking') tagLabel = t.tagSmoking;
         else if (spot.type === 'shrine_temple') tagLabel = t.tagShrine;
@@ -1356,25 +1456,37 @@
           : '';
         const thumbStyle = spot.thumb ? 'display:block;' : 'display:none;';
         const thumbSrc = spot.thumb || '';
+        const sumStyle = spot.summary ? 'display:-webkit-box;' : 'display:none;';
+        const sumText = spot.summary || '';
 
         card.innerHTML = `
-          <div class="card-body-row">
-            <div class="card-text-col">
-              <div class="card-top-row">
-                <span class="spot-tag">${tagLabel}</span>
-                ${crowdHtml}
+          <div>
+            <div class="card-body-row">
+              <div class="card-text-col">
+                <div class="card-top-row">
+                  <span class="spot-tag">${tagLabel}</span>
+                  ${crowdHtml}
+                </div>
+                <div class="spot-name">${name}</div>
+                <div class="spot-dist">${t.distFmt(spot.dist, mins)}</div>
               </div>
-              <div class="spot-name">${name}</div>
-              <div class="spot-dist">${t.distFmt(spot.dist, mins)}</div>
+              <img id="thumb-${spot.id}" class="spot-thumb" src="${thumbSrc}" alt="" style="${thumbStyle}" />
             </div>
-            <img id="thumb-${spot.id}" class="spot-thumb" src="${thumbSrc}" alt="" style="${thumbStyle}" />
+            <div id="sum-${spot.id}" class="spot-summary" style="${sumStyle}">${sumText}</div>
           </div>
-          <button class="go-btn" onclick="startNavigationById(${spot.id})">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
-            </svg>
-            ${t.goBtn}
-          </button>
+          <div class="card-actions">
+            <button class="go-btn" onclick="startNavigationById(${spot.id})">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
+              </svg>
+              ${t.goBtn}
+            </button>
+            <button class="card-speak-btn" onclick="speakSpotCard(${spot.id})" aria-label="Listen">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+              </svg>
+            </button>
+          </div>
         `;
         listEl.appendChild(card);
       });
@@ -1404,7 +1516,7 @@
           const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
           if (routeLine) map.removeLayer(routeLine);
           routeLine = L.polyline(coords, { color: '#1E8E3E', weight: 6, opacity: 0.9 }).addTo(map);
-          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 290] });
+          map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 330] });
           const distM = Math.round(route.distance);
           lastRouteMins = Math.max(1, Math.round(route.duration / 60));
           document.getElementById('nav-sub').textContent = UI_TEXT[currentLang].navSub(distM, lastRouteMins);
